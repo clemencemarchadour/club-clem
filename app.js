@@ -746,16 +746,28 @@ function pickSheet(day, slot, mode = 'f') {
     const q = pq.value.trim();
     const fav = S.favF || (S.favF = []);
     const res = q ? suggest(q) : (fsub === 'fav' ? fav : (S.recentF || [])).map(foodOf).filter(Boolean);
+    const inMeal = new Set(list().map(e => e.f));
+    const yd = addDays(day, -1), yEat = ((S.eat || {})[yd] || {})[slot] || [], yRec = (S.plan[yd] || {})[slot] && R(S.plan[yd][slot]);
+    const yNames = (yRec ? [yRec.t] : []).concat(yEat.map(e => e.f.replace(/^🍽 /, '')));
+    const yK = Math.round(yEat.reduce((x, e) => x + fVals(e).kcal, 0) + (yRec ? (+yRec.kcal || 0) * porOf(yd, slot) : 0));
+    const yDone = yEat.every(e => inMeal.has(e.f)) && (!yRec || (S.plan[day] || {})[slot]);
+    const copyHtml = !q && yNames.length && !yDone ? `<div class="card tap" data-copy style="padding:12px 14px;margin-top:12px;border:1.5px solid var(--sauge)"><div class="row between"><b style="font-weight:500;color:var(--sauge-f)">↺ Comme hier, ${esc(SLOTS.find(s => s[0] === slot)[1].toLowerCase())}</b><span class="small muted">${yK} kcal</span></div><div class="small muted" style="margin-top:4px">${esc(yNames.slice(0, 4).join(', '))}${yNames.length > 4 ? '…' : ''}</div><div class="small" style="margin-top:6px;color:var(--brun);font-weight:500">Tout reprendre en un geste</div></div>` : '';
     const tabs = q ? '' : `<div class="chips" style="padding-top:12px"><button class="chip ${fsub === 'rec' ? 'on' : ''}" data-fsub="rec">Récents</button><button class="chip ${fsub === 'fav' ? 'on' : ''}" data-fsub="fav">♥ Favoris${fav.length ? ' (' + fav.length + ')' : ''}</button></div>`;
     const emptyMsg = fsub === 'fav' ? 'Pas encore de favoris. Touche le ♡ à côté d\'un aliment pour le retrouver ici.' : 'Tape un aliment : compote, pain, banane, yaourt…';
     const resHtml = tabs + `<p class="small muted ${q ? 'mt' : ''}">${q ? 'Touche un aliment pour l\'ajouter :' : (res.length ? (fsub === 'fav' ? 'Tes aliments favoris :' : 'Tes aliments récents :') : emptyMsg)}</p>
-      ${res.map(f => `<div class="card tap row" data-addf="${esc(f[0])}" style="padding:10px 14px"><div class="grow"><div>${esc(f[0])}</div><div class="small muted">${f[5] ? `1 ${esc(f[6])} (${f[5]} g) · ${Math.round(f[1] * f[5] / 100)} kcal` : `100 g · ${Math.round(f[1])} kcal`}</div></div><button class="heart" data-favf="${esc(f[0])}" aria-label="Favori">${fav.includes(f[0]) ? '♥' : '♡'}</button><span style="font-size:22px;color:var(--sauge-f);margin-left:4px">+</span></div>`).join('')}
+      ${res.map(f => `<div class="card tap row" data-addf="${esc(f[0])}" style="padding:10px 14px"><div class="grow"><div>${esc(f[0])}${!q && inMeal.has(f[0]) ? ' <span style="color:var(--sauge-f);font-weight:500">✓</span>' : ''}</div><div class="small muted">${f[5] ? `1 ${esc(f[6])} (${f[5]} g) · ${Math.round(f[1] * f[5] / 100)} kcal` : `100 g · ${Math.round(f[1])} kcal`}</div></div><button class="heart" data-favf="${esc(f[0])}" aria-label="Favori">${fav.includes(f[0]) ? '♥' : '♡'}</button><span style="font-size:22px;color:var(--sauge-f);margin-left:4px">+</span></div>`).join('')}
       ${q && !res.length ? '<p class="muted small center">Rien trouvé. Essaie un mot plus simple.</p>' : ''}`;
-    body.innerHTML = q ? resHtml + addedHtml() : addedHtml() + mealCard() + resHtml; mealWire();
+    body.innerHTML = q ? resHtml + addedHtml() : copyHtml + addedHtml() + mealCard() + resHtml; mealWire();
     body.querySelectorAll('[data-fsub]').forEach(b => b.onclick = () => { fsub = b.dataset.fsub; foodBody(); });
     body.querySelectorAll('[data-favf]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const n = b.dataset.favf, fv = S.favF; const i = fv.indexOf(n); if (i >= 0) fv.splice(i, 1); else fv.unshift(n); save(); foodBody(); });
     body.querySelectorAll('[data-addf]').forEach(b => b.onclick = () => { const f = foodOf(b.dataset.addf); list().unshift({ f: f[0], q: f[5] ? 1 : 100, u: f[5] ? 'u' : 'g' });
-      S.recentF = [f[0]].concat((S.recentF || []).filter(x => x !== f[0])).slice(0, 12); save(); pq.value = ''; foodBody(); el.querySelector('.in').scrollTop = 0; });
+      const inn = el.querySelector('.in'), fromList = !pq.value.trim(), y0 = b.getBoundingClientRect().top;
+      if (fromList) { save(); foodBody(); const nb = [...body.querySelectorAll('[data-addf]')].find(x => x.dataset.addf === f[0]); if (nb) inn.scrollTop += nb.getBoundingClientRect().top - y0; toast('Ajouté : ' + f[0]); }
+      else { S.recentF = [f[0]].concat((S.recentF || []).filter(x => x !== f[0])).slice(0, 12); save(); pq.value = ''; foodBody(); inn.scrollTop = 0; } });
+    const cp = body.querySelector('[data-copy]'); if (cp) cp.onclick = () => { const y = addDays(day, -1), ys = ((S.eat || {})[y] || {})[slot] || [], yr = (S.plan[y] || {})[slot];
+      ys.slice().reverse().forEach(e => list().unshift(JSON.parse(JSON.stringify(e))));
+      if (yr && !(S.plan[day] || {})[slot]) { (S.plan[day] = S.plan[day] || {})[slot] = yr; porSet(day, slot, porOf(y, slot)); }
+      save(); foodBody(); el.querySelector('.in').scrollTop = 0; toast('Repas d\'hier repris'); };
     body.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { list().splice(+b.dataset.rm, 1); save(); foodBody(); });
     body.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { const [i, d] = b.dataset.st.split('|'); const e = list()[+i]; const step = e.u === 'g' ? 10 : 0.5; e.q = Math.max(step, Math.round(((+e.q || 0) + d * step) * 10) / 10); save(); foodBody(); });
     body.querySelectorAll('[data-q]').forEach(b => b.onchange = () => { const v = parseFloat(b.value.replace(',', '.')); if (v > 0) { list()[+b.dataset.q].q = v; save(); } foodBody(); });
