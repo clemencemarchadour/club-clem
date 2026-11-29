@@ -44,7 +44,7 @@ const longDate = s => { const d = parse(s); return `${JOURS[d.getDay()]} ${d.get
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 /* ---------- stockage ---------- */
-const DEF_S = () => ({ favs: [], plan: {}, extra: [], checked: {}, mine: {}, taken: {}, moves: {}, acts: {}, badges: {}, water: {}, hide: [], eat: {}, por: {}, recentF: [], favF: [], level: 'debute', own: [], updated: 0 });
+const DEF_S = () => ({ favs: [], plan: {}, extra: [], checked: {}, mine: {}, taken: {}, moves: {}, acts: {}, badges: {}, water: {}, hide: [], eat: {}, por: {}, open: {}, recentF: [], favF: [], level: 'debute', own: [], updated: 0 });
 const DEF_L = () => ({ journal: {}, mesures: [], showMes: true, ess: [], essT: {} });
 function loadLocal() {
   try { S = Object.assign(DEF_S(), JSON.parse(localStorage.getItem('cc_s_' + USER.id) || '{}')); } catch (e) { S = DEF_S(); }
@@ -216,6 +216,8 @@ sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') { C = null; loginVi
 
 /* ---------- rendu ---------- */
 function render() {
+  // Jour actif = jour où la cliente ouvre l'app (validé par Clem)
+  if (typeof S === 'object' && S && !(S.open || {})[today()]) { (S.open = S.open || {})[today()] = 1; save(); }
   const v = { journee: vJournee, table: vTable, bouger: vBouger, rituel: vRituel, journal: vJournal, profil: vProfil }[ui.tab];
   const full = ui.sub === 'seance';
   app.innerHTML = `<div class="wrap">${v()}</div>${full ? '' : nav()}`;
@@ -258,9 +260,9 @@ const BADGES = [
   [330, 'Onze mois', 'Ta première année est toute proche. Je suis là, jusqu’au bout.', 3, '11', 'mois'],
   [365, 'Un an', "Merci de ta confiance, du fond du cœur. Ce chemin, c'est toi qui l'as tracé. 🤎", 3, '1', 'an']];
 function activeDays() {
-  const ks = new Set([...Object.keys(S.taken || {}), ...Object.keys(S.moves || {}), ...Object.keys(S.plan || {}), ...Object.keys(S.water || {}), ...Object.keys(L.journal || {}), ...Object.keys(L.essT || {})]);
+  const ks = new Set([...Object.keys(S.open || {}), ...Object.keys(S.taken || {}), ...Object.keys(S.moves || {}), ...Object.keys(S.plan || {}), ...Object.keys(S.water || {}), ...Object.keys(L.journal || {}), ...Object.keys(L.essT || {})]);
   let n = 0;
-  ks.forEach(x => { if (x > today()) return; if ((S.taken[x] && Object.values(S.taken[x]).some(Boolean)) || ((L.essT || {})[x] && Object.values(L.essT[x]).some(Boolean)) || S.moves[x] || dayHas(x) || (S.water && S.water[x]) || (L.journal[x] && Object.keys(L.journal[x]).length)) n++; });
+  ks.forEach(x => { if (x > today()) return; if ((S.open || {})[x] || (S.taken[x] && Object.values(S.taken[x]).some(Boolean)) || ((L.essT || {})[x] && Object.values(L.essT[x]).some(Boolean)) || S.moves[x] || dayHas(x) || (S.water && S.water[x]) || (L.journal[x] && Object.keys(L.journal[x]).length)) n++; });
   return n;
 }
 const medal = (b, cls = '') => `<div class="med t${b[3]} ${cls}"><b>${b[4]}</b><span>${b[5]}</span></div>`;
