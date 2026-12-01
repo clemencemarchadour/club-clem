@@ -388,7 +388,7 @@ function vJournee() {
   if (ui.sub === 'prep' && bsdPhase()) return vPrep();
   const bsd = !yest && bsdPhase();
   return `${headBlock()}
-  ${nav}${bsd ? bsdBanner(bsd) + prepCard() : ''}
+  ${nav}${bsd ? bsdBanner(bsd) + prepCard() : noelOn() ? noelBanner() : ''}
   ${yest ? `<div class="card" style="background:var(--sauge-c);border-color:var(--sauge-c)"><span class="lab">${esc(longDate(t).toUpperCase())}</span>
     <h2 class="mt">Ta journée d'hier</h2>
     <p class="muted" style="margin:8px 0 0">Tu as oublié de noter quelque chose ? Coche ton rituel, ajoute tes repas, tes verres d'eau ou ton activité d'hier.</p></div>` : `<div class="card"><span class="lab">${esc(longDate(t).toUpperCase())}</span>
@@ -1385,6 +1385,18 @@ function bsdPhase() {
   return BSD_PHASE && today() <= BSD_END ? BSD_PHASE : null;
 }
 const dateCourte = s => { const d = parse(s); return `${d.getDate() === 1 ? '1er' : d.getDate()} ${MOIS[d.getMonth()]}`; };
+// Coffrets de Noël (aperçu : ?noel=1) : après les BS Days, jusqu'au 24 décembre
+const noelOn = () => /[?&]noel=1/.test(location.search) || (today() > BSD_END && today() <= '2026-12-24');
+const COFFRETS = [['coffret-visage.jpg', 'Essentiel Visage', '114', '99', '387338', "L'Huile démaquillante et la Gelée nettoyante"], ['coffret-matin.jpg', 'Routine Matin', '150', '135', '471273', 'Un sérum et une crème au choix, et les UV Glow Drops'], ['coffret-soir.jpg', 'Routine du Soir', '171', '145', '471283', "L'Huile démaquillante, la Gelée nettoyante, un sérum et une crème au choix"]];
+function noelBanner() {
+  return `<div class="card center" style="border:1.5px solid var(--or);padding:20px 16px">
+  <span class="lab" style="color:var(--or)">Noël · Édition limitée</span>
+  <div class="serif" style="font-size:24px;line-height:1.15;margin-top:8px">Les coffrets de Noël sont arrivés 🎁</div>
+  <p class="small" style="margin:8px 0 0;color:var(--brun);line-height:1.45">Un cadeau pour penser à soi, ou à celles qu'on aime.</p>
+  <div style="margin-top:14px;text-align:left">${COFFRETS.map(([img, n, a, p, id, c], k) => `<a href="https://shop.sellingathome.com/clemencemarchadour/products/${id}" target="_blank" rel="noopener" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;padding:10px 0;${k ? 'border-top:1px solid var(--filet)' : ''}"><img src="img/ban/${img}" alt="" style="width:44%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block;flex:none"><div><div class="serif" style="font-size:17px;line-height:1.15">${n}</div><div class="small muted" style="margin-top:4px;line-height:1.35">${c}</div><div style="margin-top:6px;font-size:14px"><s class="muted">${a}\u00a0€</s> <b style="color:var(--brun)">${p}\u00a0€</b></div></div></a>`).join('')}</div>
+  <a class="btn full mt" href="${C.shop}" target="_blank" rel="noopener">Je découvre les coffrets</a>
+  <a style="display:block;margin-top:12px;font-size:13px;color:var(--txt2);text-decoration:none" href="mailto:clemence@belles-soeurs.com?subject=${encodeURIComponent('Club Clem · Conseil coffret de Noël')}">Tu hésites pour un cadeau ? <u style="color:var(--brun)">Écris-moi</u></a></div>`;
+}
 function bsdBanner(ph) {
   const av = ph === 'avant', we = !av && bsdWe(), last = !av && (/[?&]last=1/.test(location.search) || today() === BSD_END);
   const sub = encodeURIComponent('Club Clem · Conseil Belles Sœurs Days');
