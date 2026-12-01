@@ -519,14 +519,17 @@ function filtered() {
   const all = C.recipes.concat(S.own.map(r => Object.assign({ mine: true }, r)));
   const q = norm(ui.q || '').split(/\s+/).filter(Boolean);
   return all.filter(r => !q.length || q.every(w => norm([r.t, r.tag, (r.ing || []).join(' ')].join(' ')).includes(w))).filter(r => f === 'all' || (f === 'sucre' && r.type === 'pdj' && r.cat === 'sucre') || (f === 'sale' && r.type === 'pdj' && r.cat === 'sale')
-    || (f === 'plat' && r.type === 'plat' && r.cat === 'plat') || (f === 'encas' && r.cat === 'encas') || (f === 'dessert' && (r.cat === 'dessert' || r.dess)) || (f === 'favs' && S.favs.includes(r.id)) || (f === 'mine' && r.mine) || (f === 'new' && isNew(r))).sort((a, b) => (isNew(b) ? 1 : 0) - (isNew(a) ? 1 : 0) || (f === 'dessert' ? dw(a) - dw(b) : 0));
+    || (f === 'plat' && r.type === 'plat' && r.cat === 'plat') || (f === 'encas' && r.cat === 'encas') || (f === 'dessert' && (r.cat === 'dessert' || r.dess)) || (f === 'favs' && S.favs.includes(r.id)) || (f === 'mine' && r.mine) || (f === 'new' && isNew(r)) || (f === 'ainf' && ANTI_INF.has(r.id))).sort((a, b) => (isNew(b) ? 1 : 0) - (isNew(a) ? 1 : 0) || (f === 'dessert' ? dw(a) - dw(b) : 0));
 }
+// Sélection « Anti-inflammatoire » (validée par Clem le 01/12)
+const ANTI_INF = new Set(['poke', 'saumon', 'tartare', 'tagliatelles_saumon', 'n_saumon_poireaux', 'quinoa_med', 'p2_15', 'saumon_four', 'p2_16', 'galettes_corail', 'salade_printemps', 'p2_21', 'p2_20', 'curry_pc', 'lentilles', 'soupe_poti', 'poulet_brocoli', 'wok_crevettes', 'n_bouillon_thai', 'curry_verts', 'chak', 'p2_07', 'chiapudding', 'l1_01', 'toastavocat', 'l1_18', 'l1_21', 'l1_23', 'n_salade_soba']);
 function vRecettes() {
-  const F = [...(C.recipes.some(isNew) ? [['new', 'Nouveautés ✨']] : []), ['all', 'Toutes'], ['sucre', 'Petit-déj sucré'], ['sale', 'Petit-déj salé'], ['plat', 'Plats'], ['encas', 'En-cas'], ['dessert', 'Desserts'], ['favs', 'Préférées'], ['mine', 'Mes recettes']];
+  const F = [...(C.recipes.some(isNew) ? [['new', 'Nouveautés ✨']] : []), ['all', 'Toutes'], ['ainf', 'Anti-inflammatoire 🌿'], ['sucre', 'Petit-déj sucré'], ['sale', 'Petit-déj salé'], ['plat', 'Plats'], ['encas', 'En-cas'], ['dessert', 'Desserts'], ['favs', 'Préférées'], ['mine', 'Mes recettes']];
   const list = filtered();
   return `<div class="card acts tap row mt" data-go="table|frigo|" style="padding:14px 16px"><span style="font-size:26px">🧺</span><div class="grow"><div class="serif" style="font-size:18px">Dans mon frigo</div><div class="small" style="color:var(--txt2)">Dis-moi ce que tu as, je te dis quoi cuisiner</div></div><span>›</span></div>
   <input type="search" id="rq" class="mt" placeholder="Rechercher : poulet, avocat, pancakes…" value="${esc(ui.q || '')}" autocomplete="off" enterkeyhint="search">
   <div class="chips">${F.map(([k, l]) => `<button class="chip ${ui.filter === k ? 'on' : ''}" data-act="filter" data-v="${k}">${l}</button>`).join('')}</div>
+  ${ui.filter === 'ainf' ? `<div class="note small" style="margin-top:12px;line-height:1.5">Une sélection inspirée de l'alimentation anti-inflammatoire : poissons riches en oméga-3, légumineuses, légumes verts, huile d'olive, oléagineux, céréales complètes, épices comme le curcuma et le gingembre, et peu de sucres ajoutés. C'est une façon de manger au quotidien, pas un traitement : en cas de problème de santé, parles-en à ton médecin.</div>` : ''}
   <div class="rlist">${rList(list)}</div>
   <button class="btn ghost full mt" data-act="newOwn">+ Ajouter ma propre recette</button>`;
 }
