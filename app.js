@@ -269,7 +269,7 @@ const medal = (b, cls = '') => `<div class="med t${b[3]} ${cls}"><b>${b[4]}</b><
 let badgeShown = false;
 function motDuJour() {
   const t = today(), d = dayNow(), md = `${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  return (C.special && C.special[md]) || C.mots[((diffDays('2026-11-09', t) % C.mots.length) + C.mots.length) % C.mots.length];
+  return FETES_MOTS[t] || (C.special && C.special[md]) || C.mots[((diffDays('2026-11-09', t) % C.mots.length) + C.mots.length) % C.mots.length];
 }
 function showMot(after) {
   if (L.motSeen === today() || document.querySelector('.bmodal')) return after && after();
@@ -388,7 +388,7 @@ function vJournee() {
   if (ui.sub === 'prep' && bsdPhase()) return vPrep();
   const bsd = !yest && bsdPhase();
   return `${headBlock()}
-  ${nav}${bsd ? bsdBanner(bsd) + prepCard() : noelOn() ? noelBanner() : ''}
+  ${nav}${bsd ? bsdBanner(bsd) + prepCard() : fetesPh() ? fetesBanner(fetesPh()) : ''}
   ${yest ? `<div class="card" style="background:var(--sauge-c);border-color:var(--sauge-c)"><span class="lab">${esc(longDate(t).toUpperCase())}</span>
     <h2 class="mt">Ta journée d'hier</h2>
     <p class="muted" style="margin:8px 0 0">Tu as oublié de noter quelque chose ? Coche ton rituel, ajoute tes repas, tes verres d'eau ou ton activité d'hier.</p></div>` : `<div class="card"><span class="lab">${esc(longDate(t).toUpperCase())}</span>
@@ -1388,6 +1388,40 @@ const dateCourte = s => { const d = parse(s); return `${d.getDate() === 1 ? '1er
 // Coffrets de Noël (aperçu : ?noel=1) : après les BS Days, jusqu'au 24 décembre
 const noelOn = () => /[?&]noel=1/.test(location.search) || (today() > BSD_END && today() <= '2026-12-24');
 const COFFRETS = [['coffret-visage.jpg', 'Essentiel Visage', '114', '99', '387338', "L'Huile démaquillante et la Gelée nettoyante"], ['coffret-matin.jpg', 'Routine Matin', '150', '135', '471273', 'Un sérum et une crème au choix, et les UV Glow Drops'], ['coffret-soir.jpg', 'Routine du Soir', '171', '145', '471283', "L'Huile démaquillante, la Gelée nettoyante, un sérum et une crème au choix"]];
+// Fêtes : bannière du 21/12 au 01/01. Aperçu : ?fetes=1, ?fetes=noel, ?fetes=an
+const fetesPh = () => { const q = (location.search.match(/[?&]fetes=(\w+)/) || [])[1]; if (q) return q === 'noel' ? 'noel' : q === 'an' ? 'an' : 'fetes';
+  const t = today(); return t === '2026-12-25' ? 'noel' : t === '2027-01-01' ? 'an' : t >= '2026-12-21' && t <= '2026-12-31' ? 'fetes' : null; };
+const FETES_PROD = [['antisucres.jpg', 'Anti-Sucres', '69', 'https://antisucres.netlify.app', '2 gélules juste avant le repas de fête : il limite le pic de glycémie et les envies de sucre qui suivent.'], ['bodyboost.jpg', 'Body Boost', '55', 'https://boostbody.netlify.app', 'Ton capteur de graisses : son chitosan piège une partie des graisses du repas, et il favorise la satiété.']];
+function fetesBanner(ph) {
+  if (ph !== 'fetes') {
+    const n = ph === 'noel';
+    return `<div class="card center" style="border:1.5px solid var(--or);padding:22px 16px"><span class="lab" style="color:var(--or)">${n ? '25 décembre' : '1er janvier'}</span>
+  <div class="serif" style="font-size:26px;line-height:1.15;margin-top:8px">${n ? 'Joyeux Noël 🎄' : 'Bonne année ✨'}</div>
+  <p class="small" style="margin:10px 0 0;color:var(--brun);line-height:1.5">${n ? "Merci d'être là, toute l'année. Profite de chaque instant avec celles et ceux que tu aimes." : "Que 2027 te ressemble. Je suis là pour t'accompagner, un petit geste après l'autre."}</p>
+  <p class="lab" style="margin:12px 0 0">Clem 🤎</p></div>`;
+  }
+  return `<div class="card center" style="border:1.5px solid var(--or);padding:20px 16px">
+  <span class="lab" style="color:var(--or)">Bonnes fêtes</span>
+  <div class="serif" style="font-size:24px;line-height:1.15;margin-top:8px">Profite des fêtes, sereine ✨</div>
+  <p class="small" style="margin:8px 0 0;color:var(--brun);line-height:1.45">Mes deux alliées pour savourer chaque repas, sans y penser.</p>
+  <div style="margin-top:14px;text-align:left">${FETES_PROD.map(([img, n, p, url, c], k) => `<a href="${url}" target="_blank" rel="noopener" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;padding:10px 0;${k ? 'border-top:1px solid var(--filet)' : ''}"><img src="img/prod/${img}" alt="" style="width:34%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;flex:none"><div><div class="serif" style="font-size:17px;line-height:1.15">${n}</div><div class="small muted" style="margin-top:4px;line-height:1.35">${c}</div><div style="margin-top:6px;font-size:13px;color:var(--brun)"><u>Je découvre</u> ›</div></div></a>`).join('')}</div>
+  <a href="https://boostbody.netlify.app" target="_blank" rel="noopener" style="display:block;margin-top:6px;padding:12px;border-radius:10px;background:var(--lin);text-decoration:none;color:inherit;font-size:14px;line-height:1.4">Elles existent aussi <b>en duo</b>, dans le rituel <b style="white-space:nowrap">Anti-Sucres</b> <b>+ Body Boost</b>. <u style="color:var(--brun)">Je le découvre</u> ›</a>
+  <a style="display:block;margin-top:10px;font-size:13px;color:var(--txt2);text-decoration:none" href="mailto:clemence@belles-soeurs.com?subject=${encodeURIComponent('Club Clem · Conseil fêtes')}">Une question ? <u style="color:var(--brun)">Écris-moi</u></a></div>`;
+}
+const FETES_MOTS = {
+  '2026-12-21': "Les fêtes commencent. Ton seul objectif : en profiter, avec quelques gestes simples pour te sentir bien.",
+  '2026-12-22': "Un repas de fête ce soir ? Prends ton Anti-Sucres juste avant : il limite le pic de glycémie et les envies de sucre qui suivent.",
+  '2026-12-23': "Ton Body Boost, c'est ton capteur de graisses des fêtes : son chitosan piège une partie des graisses alimentaires. Prends-le le matin, pendant ton petit-déjeuner, avec un grand verre d'eau.",
+  '2026-12-24': "Ce soir, savoure chaque bouchée. Ton Anti-Sucres juste avant le dîner, et tout le reste, c'est du bonheur.",
+  '2026-12-25': "Joyeux Noël ! Aujourd'hui, pas de règles : juste les gens que tu aimes, et un peu de temps pour toi. 🎄",
+  '2026-12-26': "Le lendemain de fête, on ne compense pas : on reprend simplement son rythme. Une assiette riche en protéines et un grand verre d'eau, c'est parfait.",
+  '2026-12-27': "Une petite marche après le repas aide ton corps à mieux gérer les sucres. Même dix minutes, ça compte.",
+  '2026-12-28': "Pendant les fêtes, ton meilleur réflexe : l'Anti-Sucres juste avant le repas le plus riche de ta journée.",
+  '2026-12-29': "Commence ton assiette par les légumes, puis les protéines, et garde les féculents pour la fin : ton pic de glycémie sera plus doux.",
+  '2026-12-30': "Les jours de fête, Body Boost t'aide sur trois plans : il favorise la satiété, soutient le métabolisme des graisses et capte une partie des graisses du repas.",
+  '2026-12-31': "Dernier soir de l'année : ton Anti-Sucres avant le dîner, et surtout, fête tout ce que tu as accompli cette année. ✨",
+  '2027-01-01': "Bonne année ! Cette année encore, continue à te choisir, un petit geste après l'autre. 🤎"
+};
 function noelBanner() {
   return `<div class="card center" style="border:1.5px solid var(--or);padding:20px 16px">
   <span class="lab" style="color:var(--or)">Noël · Édition limitée</span>
