@@ -205,7 +205,7 @@ async function boot() {
     else if (!error) { localStorage.removeItem('cc_k'); gateView(); return; }
   } catch (e) { }
   if (!k) { gateView(); return; }
-  try { C = await decryptContent(k); C.recipes = C.recipes.filter(r => !r.added || r.added <= today()); } catch (e) { app.innerHTML = '<div class="wrap"><div class="card">Impossible de charger le Club. Vérifie ta connexion et réessaie.</div></div>'; return; }
+  try { C = await decryptContent(k); C.recipes.forEach(r => { if (/n_galette_filo/.test(r.img || '')) r.added = '2026-12-29'; }); C.recipes = C.recipes.filter(r => !r.added || r.added <= today()); } catch (e) { app.innerHTML = '<div class="wrap"><div class="card">Impossible de charger le Club. Vérifie ta connexion et réessaie.</div></div>'; return; }
   try { const { data } = await sb.from('members').select('prenom,role').maybeSingle(); ME = data || {}; } catch (e) { ME = {}; }
   try { sb.rpc('member_count').then(({ data }) => { if (typeof data === 'number' && data !== MEMBERS) { MEMBERS = data; if (ui.tab === 'journee' && !document.querySelector('.sheet, .bmodal')) render(); } }).catch(() => { }); } catch (e) { }
   loadLocal(); await pullRemote();
