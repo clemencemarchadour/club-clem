@@ -1389,10 +1389,18 @@ const dateCourte = s => { const d = parse(s); return `${d.getDate() === 1 ? '1er
 const noelOn = () => /[?&]noel=1/.test(location.search) || (today() > BSD_END && today() <= '2026-12-24');
 const COFFRETS = [['coffret-visage.jpg', 'Essentiel Visage', '114', '99', '387338', "L'Huile démaquillante et la Gelée nettoyante"], ['coffret-matin.jpg', 'Routine Matin', '150', '135', '471273', 'Un sérum et une crème au choix, et les UV Glow Drops'], ['coffret-soir.jpg', 'Routine du Soir', '171', '145', '471283', "L'Huile démaquillante, la Gelée nettoyante, un sérum et une crème au choix"]];
 // Fêtes : bannière du 21/12 au 01/01. Aperçu : ?fetes=1, ?fetes=noel, ?fetes=an
-const fetesPh = () => { const q = (location.search.match(/[?&]fetes=(\w+)/) || [])[1]; if (q) return q === 'noel' ? 'noel' : q === 'an' ? 'an' : 'fetes';
-  const t = today(); return t === '2026-12-25' ? 'noel' : t === '2027-01-01' ? 'an' : t >= '2026-12-21' && t <= '2026-12-31' ? 'fetes' : null; };
+const fetesPh = () => { const q = (location.search.match(/[?&]fetes=(\w+)/) || [])[1]; if (q) return q === 'noel' ? 'noel' : q === 'an' ? 'an' : q === 'detox' ? 'detox' : 'fetes';
+  const t = today(); return t === '2026-12-25' ? 'noel' : t === '2027-01-01' ? 'an' : t >= '2026-12-21' && t <= '2026-12-31' ? 'fetes' : t >= '2027-01-02' && t <= '2027-01-11' ? 'detox' : null; };
+const DETOX_PROD = [['daily.jpg', 'Daily Superfood', 'https://relancepertedepoids.netlify.app/', "Ta détox d'après les fêtes : 115 nutriments pour soutenir ton foie et relancer ta perte de poids."], ['bodyflow.jpg', 'Body Flow', 'https://draineurbodyflow.netlify.app', "Pour dégonfler : il aide ton corps à éliminer l'eau retenue, et soulage les jambes lourdes et les chevilles gonflées."]];
 const FETES_PROD = [['antisucres.jpg', 'Anti-Sucres', '69', 'https://antisucres.netlify.app', '2 gélules juste avant le repas de fête : il limite le pic de glycémie et les envies de sucre qui suivent.'], ['bodyboost.jpg', 'Body Boost', '55', 'https://boostbody.netlify.app', 'Ton capteur de graisses : son chitosan piège une partie des graisses du repas, et il favorise la satiété.']];
 function fetesBanner(ph) {
+  if (ph === 'detox') return `<div class="card center" style="border:1.5px solid var(--sauge);padding:20px 16px">
+  <span class="lab" style="color:var(--sauge-f)">Reprise en douceur</span>
+  <div class="serif" style="font-size:24px;line-height:1.15;margin-top:8px">Ma détox d'après les fêtes 🌿</div>
+  <p class="small" style="margin:8px 0 0;color:var(--brun);line-height:1.45">Pas de privation, pas de culpabilité. Juste les bons gestes pour dégonfler et relancer ta perte de poids.</p>
+  <div style="margin-top:14px;text-align:left">${DETOX_PROD.map(([img, n, url, c], k) => `<a href="${url}" target="_blank" rel="noopener" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;padding:10px 0;${k ? 'border-top:1px solid var(--filet)' : ''}"><img src="img/prod/${img}" alt="" style="width:34%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;flex:none"><div><div class="serif" style="font-size:17px;line-height:1.15">${n}</div><div class="small muted" style="margin-top:4px;line-height:1.35">${c}</div><div style="margin-top:6px;font-size:13px;color:var(--brun)"><u>Je découvre</u> ›</div></div></a>`).join('')}</div>
+  <a href="https://goalventreplat.netlify.app" target="_blank" rel="noopener" style="display:block;margin-top:6px;padding:12px;border-radius:10px;background:var(--lin);text-decoration:none;color:inherit;font-size:14px;line-height:1.4">Le ventre ballonné après les fêtes ? <b style="white-space:nowrap">Gut &amp; Balance</b> prend soin de ton microbiote et aide ton ventre à dégonfler. <u style="color:var(--brun)">Je découvre</u> ›</a>
+  <a style="display:block;margin-top:10px;font-size:13px;color:var(--txt2);text-decoration:none" href="mailto:clemence@belles-soeurs.com?subject=${encodeURIComponent('Club Clem · Ma détox')}">Une question ? <u style="color:var(--brun)">Écris-moi</u></a></div>`;
   if (ph !== 'fetes') {
     const n = ph === 'noel';
     return `<div class="card center" style="border:1.5px solid var(--or);padding:22px 16px"><span class="lab" style="color:var(--or)">${n ? '25 décembre' : '1er janvier'}</span>
@@ -1420,7 +1428,17 @@ const FETES_MOTS = {
   '2026-12-29': "Commence ton assiette par les légumes, puis les protéines, et garde les féculents pour la fin : ton pic de glycémie sera plus doux.",
   '2026-12-30': "Les jours de fête, Body Boost t'aide sur trois plans : il favorise la satiété, soutient le métabolisme des graisses et capte une partie des graisses du repas.",
   '2026-12-31': "Dernier soir de l'année : ton Anti-Sucres avant le dîner, et surtout, fête tout ce que tu as accompli cette année. ✨",
-  '2027-01-01': "Bonne année ! Cette année encore, continue à te choisir, un petit geste après l'autre. 🤎"
+  '2027-01-01': "Bonne année ! Cette année encore, continue à te choisir, un petit geste après l'autre. 🤎",
+  '2027-01-02': "Pas besoin de tout recommencer : on reprend simplement là où on s'était arrêtées.",
+  '2027-01-03': "Ta détox commence au réveil : un grand verre d'eau, et ton Daily Superfood au petit-déjeuner.",
+  '2027-01-04': "Aujourd'hui, une assiette simple et faite maison. La nouvelle recette de la semaine est là pour ça.",
+  '2027-01-05': "Des protéines à chaque repas : c'est ce qui t'aide le plus à relancer ta perte de poids, sans avoir faim.",
+  '2027-01-06': "Jambes lourdes, chevilles gonflées ? Ton Body Flow aide ton corps à éliminer l'eau retenue. Et ce soir, jambes contre le mur.",
+  '2027-01-07': "Dix minutes de marche après le repas : c'est simple, et ça aide ton ventre à dégonfler.",
+  '2027-01-08': "Daily Superfood, c'est 115 nutriments pour soutenir ton foie après les fêtes. Ton geste détox du matin.",
+  '2027-01-09': "Ce week-end, offre-toi une séance de l'onglet Bouger. Ton corps te dira merci.",
+  '2027-01-10': "Ce soir, couche-toi un peu plus tôt : le sommeil aide aussi ton corps à se réguler.",
+  '2027-01-11': "Déjà une semaine de reprise. Regarde tout ce que tu as remis en place, en douceur. Je suis fière de toi. 🤎"
 };
 function noelBanner() {
   return `<div class="card center" style="border:1.5px solid var(--or);padding:20px 16px">
