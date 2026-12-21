@@ -1389,24 +1389,42 @@ const dateCourte = s => { const d = parse(s); return `${d.getDate() === 1 ? '1er
 const noelOn = () => /[?&]noel=1/.test(location.search) || (today() > BSD_END && today() <= '2026-12-24');
 const COFFRETS = [['coffret-visage.jpg', 'Essentiel Visage', '114', '99', '387338', "L'Huile démaquillante et la Gelée nettoyante"], ['coffret-matin.jpg', 'Routine Matin', '150', '135', '471273', 'Un sérum et une crème au choix, et les UV Glow Drops'], ['coffret-soir.jpg', 'Routine du Soir', '171', '145', '471283', "L'Huile démaquillante, la Gelée nettoyante, un sérum et une crème au choix"]];
 // Fêtes : bannière du 21/12 au 01/01. Aperçu : ?fetes=1, ?fetes=noel, ?fetes=an
-const fetesPh = () => { const q = (location.search.match(/[?&]fetes=(\w+)/) || [])[1]; if (q) return q === 'noel' ? 'noel' : q === 'an' ? 'an' : q === 'detox' ? 'detox' : 'fetes';
-  const t = today(); return t === '2026-12-25' ? 'noel' : t === '2027-01-01' ? 'an' : t >= '2026-12-21' && t <= '2026-12-31' ? 'fetes' : t >= '2027-01-02' && t <= '2027-01-15' ? 'detox' : null; };
+const fetesPh = () => { const q = (location.search.match(/[?&]fetes=(\w+)/) || [])[1]; if (q) return ['noel','an','detox','reset'].includes(q) ? q : 'fetes';
+  const t = today(); return t === '2026-12-25' ? 'noel' : t === '2027-01-01' ? 'an' : RESET_ON && (t > '2026-12-26' || (t === '2026-12-26' && new Date().getHours() >= 12)) && t <= '2026-12-31' ? 'reset' : t >= '2026-12-21' && t <= '2026-12-31' ? 'fetes' : t >= '2027-01-02' && t <= '2027-01-15' ? 'detox' : null; };
 const DETOX_PROD = [['daily.jpg', 'Daily Superfood', 'https://relancepertedepoids.netlify.app/', "Ta détox d'après les fêtes : 115 nutriments pour soutenir ton foie et relancer ta perte de poids."], ['bodyflow.jpg', 'Body Flow', 'https://draineurbodyflow.netlify.app', "Pour dégonfler : il aide ton corps à éliminer l'eau retenue, et soulage les jambes lourdes et les chevilles gonflées."]];
 const FETES_PROD = [['antisucres.jpg', 'Anti-Sucres', '69', 'https://antisucres.netlify.app', '2 gélules juste avant le repas de fête : il limite le pic de glycémie et les envies de sucre qui suivent.'], ['bodyboost.jpg', 'Body Boost', '55', 'https://boostbody.netlify.app', 'Ton capteur de graisses : son chitosan piège une partie des graisses du repas, et il favorise la satiété.']];
+// January reset : liens à compléter (en attendant : boutique)
+const RESET_ON = false; // passer à true uniquement après le go de Clem le 26/12
+const RESET_URL = { reg: '', bf: '', pd: '', trio: '' };
+const RESET_ROWS = [['reg', 'Régulation du poids', '320', '272'], ['bf', 'Boost & Flow', '265', '225'], ['pd', 'Poids & Détox', '199', '169']];
+const resetRow = ([k, n, o, p], i) => `<a href="${RESET_URL[k] || C.shop}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;padding:11px 0;text-decoration:none;color:inherit;${i ? 'border-top:1px solid var(--filet)' : ''}"><span class="grow" style="font-size:15px">${n}</span><s class="small muted">${o}\u00a0€</s><b style="color:var(--brun);font-size:16px">${p}\u00a0€</b><span class="muted">›</span></a>`;
+function resetBanner() {
+  return `<div class="card center" style="border:1.5px solid var(--or);padding:20px 16px">
+  <span class="lab" style="color:var(--or)">Offre exceptionnelle</span>
+  <div class="serif" style="font-size:28px;line-height:1.1;margin-top:8px">January reset</div>
+  <p class="small" style="margin:6px 0 0;color:var(--or)">Jusqu'au 4 janvier inclus</p>
+  <div class="serif" style="font-size:20px;margin-top:12px">-15\u00a0% sur ton rituel de 3 mois</div>
+  <div style="margin-top:10px;text-align:left">${RESET_ROWS.map(resetRow).join('')}</div>
+  <a href="${C.shop}" target="_blank" rel="noopener" style="display:block;margin-top:6px;padding:12px;border-radius:10px;background:var(--lin);text-decoration:none;color:inherit;font-size:14px;line-height:1.4">Et aussi <b>-10\u00a0%</b> sur tes produits seuls en 3 mois. <u style="color:var(--brun);white-space:nowrap">Je découvre ›</u></a>
+  <p class="small muted" style="margin:10px 0 0">Dans la limite des stocks disponibles</p></div>`;
+}
+const resetStrip = (txt) => `<a href="${RESET_URL.trio || C.shop}" target="_blank" rel="noopener" style="display:block;margin-top:12px;padding:12px;border-radius:10px;background:var(--lin);text-decoration:none;color:inherit;font-size:14px;line-height:1.4">${txt}</a>`;
 function fetesBanner(ph) {
+  if (ph === 'reset') return resetBanner();
   if (ph === 'detox') return `<div class="card center" style="border:1.5px solid var(--sauge);padding:20px 16px">
   <span class="lab" style="color:var(--sauge-f)">Reprise en douceur</span>
   <div class="serif" style="font-size:24px;line-height:1.15;margin-top:8px">Ma détox d'après les fêtes 🌿</div>
   <p class="small" style="margin:8px 0 0;color:var(--brun);line-height:1.45">Pas de privation, pas de culpabilité. Juste les bons gestes pour dégonfler et relancer ta perte de poids.</p>
   <div style="margin-top:14px;text-align:left">${DETOX_PROD.map(([img, n, url, c], k) => `<a href="${url}" target="_blank" rel="noopener" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;padding:10px 0;${k ? 'border-top:1px solid var(--filet)' : ''}"><img src="img/prod/${img}" alt="" style="width:34%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;flex:none"><div><div class="serif" style="font-size:17px;line-height:1.15">${n}</div><div class="small muted" style="margin-top:4px;line-height:1.35">${c}</div><div style="margin-top:6px;font-size:13px;color:var(--brun)"><u>Je découvre</u> ›</div></div></a>`).join('')}</div>
   <a href="https://goalventreplat.netlify.app" target="_blank" rel="noopener" style="display:block;margin-top:6px;padding:12px;border-radius:10px;background:var(--lin);text-decoration:none;color:inherit;font-size:14px;line-height:1.4">Le ventre ballonné après les fêtes ? <b style="white-space:nowrap">Gut &amp; Balance</b> prend soin de ton microbiote et aide ton ventre à dégonfler. <u style="color:var(--brun)">Je découvre</u> ›</a>
+  ${(RESET_ON && today() <= '2027-01-04') || /fetes=detox/.test(location.search) ? resetStrip(`<b>January reset jusqu'au 4 janvier</b> : -15\u00a0% sur ton rituel de 3 mois, comme <b>Poids & Détox</b> à 169\u00a0€ ou le <b>Trio Détox & vitalité</b> à 280\u00a0€. <u style="color:var(--brun);white-space:nowrap">J'en profite ›</u>`) : ''}
   <a style="display:block;margin-top:10px;font-size:13px;color:var(--txt2);text-decoration:none" href="mailto:clemence@belles-soeurs.com?subject=${encodeURIComponent('Club Clem · Ma détox')}">Une question ? <u style="color:var(--brun)">Écris-moi</u></a></div>`;
   if (ph !== 'fetes') {
     const n = ph === 'noel';
     return `<div class="card center" style="border:1.5px solid var(--or);padding:22px 16px"><span class="lab" style="color:var(--or)">${n ? '25 décembre' : '1er janvier'}</span>
   <div class="serif" style="font-size:26px;line-height:1.15;margin-top:8px">${n ? 'Joyeux Noël 🎄' : 'Bonne année ✨'}</div>
   <p class="small" style="margin:10px 0 0;color:var(--brun);line-height:1.5">${n ? "Merci d'être là, toute l'année. Profite de chaque instant avec celles et ceux que tu aimes." : "Que 2027 te ressemble. Je suis là pour t'accompagner, un petit geste après l'autre."}</p>
-  <p class="lab" style="margin:12px 0 0">Clem 🤎</p></div>`;
+  <p class="lab" style="margin:12px 0 0">Clem 🤎</p>${n || !RESET_ON ? '' : resetStrip(`<b>January reset</b> jusqu'au 4 janvier : -15\u00a0% sur ton rituel de 3 mois. <u style="color:var(--brun);white-space:nowrap">Je découvre ›</u>`)}</div>`;
   }
   return `<div class="card center" style="border:1.5px solid var(--or);padding:20px 16px">
   <span class="lab" style="color:var(--or)">Bonnes fêtes</span>
