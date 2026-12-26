@@ -1403,7 +1403,7 @@ function resetBanner() {
   <span class="lab" style="color:var(--or)">Offre exceptionnelle</span>
   <div class="serif" style="font-size:28px;line-height:1.1;margin-top:8px">January reset</div>
   <p class="small" style="margin:6px 0 0;color:var(--or)">Jusqu'au 4 janvier inclus</p>
-  <div class="serif" style="font-size:22px;margin-top:12px">Jusqu'à -30\u00a0% sur tes rituels</div>
+  <div class="serif" style="font-size:22px;line-height:1.2;margin-top:12px">Jusqu'à -30\u00a0% sur tes rituels et compléments préférés</div>
   <p class="small" style="margin:6px 0 0;color:var(--brun);line-height:1.45">Les plus belles offres pour démarrer l'année en douceur. Mes coups de cœur :</p>
   <div style="margin-top:10px;text-align:left">${RESET_ROWS.map(resetRow).join('')}</div>
   <a href="${C.shop}" target="_blank" rel="noopener" style="display:block;margin-top:6px;padding:12px;border-radius:10px;background:var(--lin);text-decoration:none;color:inherit;font-size:14px;line-height:1.4">Anti-Sucres, Body Boost, Collagène… <b>tes produits préférés sont aussi en promo.</b> <u style="color:var(--brun);white-space:nowrap">Je découvre toutes les offres ›</u></a>
@@ -1418,14 +1418,14 @@ function fetesBanner(ph) {
   <p class="small" style="margin:8px 0 0;color:var(--brun);line-height:1.45">Pas de privation, pas de culpabilité. Juste les bons gestes pour dégonfler et relancer ta perte de poids.</p>
   <div style="margin-top:14px;text-align:left">${DETOX_PROD.map(([img, n, url, c], k) => `<a href="${url}" target="_blank" rel="noopener" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;padding:10px 0;${k ? 'border-top:1px solid var(--filet)' : ''}"><img src="img/prod/${img}" alt="" style="width:34%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;flex:none"><div><div class="serif" style="font-size:17px;line-height:1.15">${n}</div><div class="small muted" style="margin-top:4px;line-height:1.35">${c}</div><div style="margin-top:6px;font-size:13px;color:var(--brun)"><u>Je découvre</u> ›</div></div></a>`).join('')}</div>
   <a href="https://goalventreplat.netlify.app" target="_blank" rel="noopener" style="display:block;margin-top:6px;padding:12px;border-radius:10px;background:var(--lin);text-decoration:none;color:inherit;font-size:14px;line-height:1.4">Le ventre ballonné après les fêtes ? <b style="white-space:nowrap">Gut &amp; Balance</b> prend soin de ton microbiote et aide ton ventre à dégonfler. <u style="color:var(--brun)">Je découvre</u> ›</a>
-  ${(RESET_ON && today() <= '2027-01-04') || /fetes=detox/.test(location.search) ? resetStrip(`<b>January reset jusqu'au 4 janvier</b> : jusqu'à -30\u00a0% sur tes rituels, comme <b>Poids & Détox</b> ou le <b>Trio Détox & vitalité</b>. <u style="color:var(--brun);white-space:nowrap">J'en profite ›</u>`) : ''}
+  ${(RESET_ON && today() <= '2027-01-04') || /fetes=detox/.test(location.search) ? resetStrip(`<b>January reset jusqu'au 4 janvier</b> : jusqu'à -30\u00a0% sur tes rituels et compléments préférés, comme <b>Poids & Détox</b> ou le <b>Trio Détox & vitalité</b>. <u style="color:var(--brun);white-space:nowrap">J'en profite ›</u>`) : ''}
   <a style="display:block;margin-top:10px;font-size:13px;color:var(--txt2);text-decoration:none" href="mailto:clemence@belles-soeurs.com?subject=${encodeURIComponent('Club Clem · Ma détox')}">Une question ? <u style="color:var(--brun)">Écris-moi</u></a></div>`;
   if (ph !== 'fetes') {
     const n = ph === 'noel';
     return `<div class="card center" style="border:1.5px solid var(--or);padding:22px 16px"><span class="lab" style="color:var(--or)">${n ? '25 décembre' : '1er janvier'}</span>
   <div class="serif" style="font-size:26px;line-height:1.15;margin-top:8px">${n ? 'Joyeux Noël 🎄' : 'Bonne année ✨'}</div>
   <p class="small" style="margin:10px 0 0;color:var(--brun);line-height:1.5">${n ? "Merci d'être là, toute l'année. Profite de chaque instant avec celles et ceux que tu aimes." : "Que 2027 te ressemble. Je suis là pour t'accompagner, un petit geste après l'autre."}</p>
-  <p class="lab" style="margin:12px 0 0">Clem 🤎</p>${n || !RESET_ON ? '' : resetStrip(`<b>January reset</b> jusqu'au 4 janvier : jusqu'à -30\u00a0% sur tes rituels. <u style="color:var(--brun);white-space:nowrap">Je découvre ›</u>`)}</div>`;
+  <p class="lab" style="margin:12px 0 0">Clem 🤎</p>${n || !RESET_ON ? '' : resetStrip(`<b>January reset</b> jusqu'au 4 janvier : jusqu'à -30\u00a0% sur tes rituels et compléments préférés. <u style="color:var(--brun);white-space:nowrap">Je découvre ›</u>`)}</div>`;
   }
   return `<div class="card center" style="border:1.5px solid var(--or);padding:20px 16px">
   <span class="lab" style="color:var(--or)">Bonnes fêtes</span>
