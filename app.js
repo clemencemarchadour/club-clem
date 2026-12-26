@@ -1394,9 +1394,9 @@ const fetesPh = () => { const q = (location.search.match(/[?&]fetes=(\w+)/) || [
 const DETOX_PROD = [['daily.jpg', 'Daily Superfood', 'https://relancepertedepoids.netlify.app/', "Ta détox d'après les fêtes : 115 nutriments pour soutenir ton foie et relancer ta perte de poids."], ['bodyflow.jpg', 'Body Flow', 'https://draineurbodyflow.netlify.app', "Pour dégonfler : il aide ton corps à éliminer l'eau retenue, et soulage les jambes lourdes et les chevilles gonflées."]];
 const FETES_PROD = [['antisucres.jpg', 'Anti-Sucres', '69', 'https://antisucres.netlify.app', '2 gélules juste avant le repas de fête : il limite le pic de glycémie et les envies de sucre qui suivent.'], ['bodyboost.jpg', 'Body Boost', '55', 'https://boostbody.netlify.app', 'Ton capteur de graisses : son chitosan piège une partie des graisses du repas, et il favorise la satiété.']];
 // January reset : liens à compléter (en attendant : boutique)
-const RESET_ON = false; // passer à true uniquement après le go de Clem le 26/12
+const RESET_ON = true; // passer à true uniquement après le go de Clem le 26/12
 const RESET_URL = { reg: '', bf: 'https://shop.sellingathome.com/clemencemarchadour/products/470171', pd: '', trio: 'https://shop.sellingathome.com/clemencemarchadour/products/471294' };
-const RESET_ROWS = [['reg', 'Régulation du poids', '320', '272'], ['bf', 'Boost & Flow', '265', '225'], ['pd', 'Poids & Détox', '199', '169']];
+const RESET_ROWS = [['reg', 'Carbs & Fat Control', '320', '272'], ['bf', 'Boost & Flow', '265', '225'], ['pd', 'Poids & Détox', '199', '169']];
 const resetRow = ([k, n, o, p], i) => `<a href="${RESET_URL[k] || C.shop}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;padding:11px 0;text-decoration:none;color:inherit;${i ? 'border-top:1px solid var(--filet)' : ''}"><span class="grow" style="font-size:15px">${n}</span><s class="small muted">${o}\u00a0€</s><b style="color:var(--brun);font-size:16px">${p}\u00a0€</b><span class="muted">›</span></a>`;
 function resetBanner() {
   return `<div class="card center" style="border:1.5px solid var(--or);padding:20px 16px">
