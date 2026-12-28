@@ -278,6 +278,7 @@ function showMot(after) {
   if (ph && (S.bsdSeen || {})[ph] !== 1) return showBsd(ph, after);
   if (bsdWe() && !(S.bsdSeen || {}).fin && finList().length) return showFin(finList(), after);
   const nw = C.recipes.filter(r => r.added === today());
+  if ((RESET_POP_ON && today() >= '2026-12-26' && today() <= '2027-01-04' && !(S.bsdSeen || {}).resetPop) || /reset_pop=1/.test(location.search)) return showResetPop(() => nw.length ? showNew(nw, after) : after && after());
   if (nw.length) return showNew(nw, after);
   const h = new Date().getHours(), p = prenom();
   const hi = (h < 12 ? 'Bonjour' : h < 18 ? 'Bel après-midi' : 'Bonsoir') + (p ? ' ' + p : '');
@@ -300,6 +301,21 @@ function showNew(nw, after) {
   document.body.appendChild(o);
   o.querySelector('#bok').onclick = () => { o.remove(); if (after) after(); };
   o.querySelector('#bgo').onclick = () => { o.remove(); ui.tableSeg = 'recettes'; ui.filter = 'new'; go('table'); };
+}
+const RESET_POP_ON = true; // go de Clem le 28/12
+function showResetPop(after) {
+  S.bsdSeen = S.bsdSeen || {}; S.bsdSeen.resetPop = 1; save();
+  const p = prenom(), o = document.createElement('div'); o.className = 'bmodal';
+  o.innerHTML = `<div class="bbox" style="padding:0;overflow:hidden"><div><span style="display:block;background:var(--lin);color:var(--brun);font-size:11px;letter-spacing:.12em;text-transform:uppercase;text-align:center;padding:7px 10px">Avant les compléments Belles Sœurs</span><img src="img/ban/temoignage-avant.jpg" alt="Mon ventre avant" style="width:100%;aspect-ratio:2;object-fit:cover;display:block"><span style="display:block;background:var(--lin);color:var(--brun);font-size:11px;letter-spacing:.12em;text-transform:uppercase;text-align:center;padding:7px 10px">Le 26/12 au matin</span><img src="img/ban/temoignage-apres.jpg" alt="Mon ventre le 26/12" style="width:100%;aspect-ratio:2;object-fit:cover;display:block"></div>
+  <div style="padding:20px 22px 22px"><span class="lab" style="color:var(--or)">January reset · jusqu'au 4 janvier</span>
+  <h2 class="serif" style="font-size:24px;line-height:1.15;margin:10px 0 0">${p ? esc(p) + ', voici' : 'Voici'} mon ventre, avant et après</h2>
+  <p class="muted" style="margin:10px 0 0;line-height:1.5">Mon duo du quotidien : <b style="color:var(--brun)">Body Boost et <span style="white-space:nowrap">Anti-Sucres</span></b>. C'est exactement le rituel <span style="white-space:nowrap">Carbs & Fat Control</span>, en ce moment <span style="white-space:nowrap">jusqu'à -30\u00a0%</span>.</p>
+  <a class="btn full" style="margin-top:18px" id="bgo" href="${RESET_URL.reg || C.shop}" target="_blank" rel="noopener">Je découvre le rituel</a>
+  <a class="link" style="display:block;text-align:center;margin-top:12px" id="ball" href="${C.shop}" target="_blank" rel="noopener">Voir toutes les offres</a>
+  <button class="link" style="margin-top:10px" id="bok">Plus tard</button></div></div>`;
+  document.body.appendChild(o);
+  o.querySelector('#bok').onclick = () => { o.remove(); if (after) after(); };
+  ['#bgo', '#ball'].forEach(id => o.querySelector(id).addEventListener('click', () => { o.remove(); if (after) after(); }));
 }
 function showFin(list, after) {
   S.bsdSeen = S.bsdSeen || {}; S.bsdSeen.fin = 1; save();
