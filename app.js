@@ -272,7 +272,7 @@ function motDuJour() {
   return FETES_MOTS[t] || (C.special && C.special[md]) || C.mots[((diffDays('2026-11-09', t) % C.mots.length) + C.mots.length) % C.mots.length];
 }
 function showMot(after) {
-  if (!document.querySelector('.bmodal') && ((RESET_POP_ON && today() >= '2026-12-26' && today() <= '2027-01-04' && !(S.bsdSeen || {}).resetPop) || /reset_pop=1/.test(location.search))) return showResetPop(() => showMot(after));
+  if (!document.querySelector('.bmodal') && ((RESET_POP_ON && today() >= '2026-12-26' && today() <= '2027-01-04' && !(S.bsdSeen || {}).resetPop2) || /reset_pop=1/.test(location.search))) return showResetPop(() => showMot(after));
   if (L.motSeen === today() || document.querySelector('.bmodal')) return after && after();
   L.motSeen = today(); save();
   const ph = bsdPhase();
@@ -304,7 +304,7 @@ function showNew(nw, after) {
 }
 const RESET_POP_ON = true; // go de Clem le 28/12
 function showResetPop(after) {
-  S.bsdSeen = S.bsdSeen || {}; S.bsdSeen.resetPop = 1; save();
+  S.bsdSeen = S.bsdSeen || {}; S.bsdSeen.resetPop2 = 1; save();
   const p = prenom(), o = document.createElement('div'); o.className = 'bmodal';
   o.innerHTML = `<div class="bbox" style="padding:0;overflow:hidden"><div><span style="display:block;background:var(--lin);color:var(--brun);font-size:11px;letter-spacing:.12em;text-transform:uppercase;text-align:center;padding:7px 10px">Avant les compléments Belles Sœurs</span><img src="img/ban/temoignage-avant.jpg" alt="Mon ventre avant" style="width:100%;aspect-ratio:2;object-fit:cover;display:block"><span style="display:block;background:var(--lin);color:var(--brun);font-size:11px;letter-spacing:.12em;text-transform:uppercase;text-align:center;padding:7px 10px">Le 26/12 au matin</span><img src="img/ban/temoignage-apres.jpg" alt="Mon ventre le 26/12" style="width:100%;aspect-ratio:2;object-fit:cover;display:block"></div>
   <div style="padding:20px 22px 22px"><span class="lab" style="color:var(--or)">January reset · jusqu'au 4 janvier</span>
