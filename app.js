@@ -1411,7 +1411,7 @@ const DETOX_PROD = [['daily.jpg', 'Daily Superfood', 'https://relancepertedepoid
 const FETES_PROD = [['antisucres.jpg', 'Anti-Sucres', '69', 'https://antisucres.netlify.app', '2 gélules juste avant le repas de fête : il limite le pic de glycémie et les envies de sucre qui suivent.'], ['bodyboost.jpg', 'Body Boost', '55', 'https://boostbody.netlify.app', 'Ton capteur de graisses : son chitosan piège une partie des graisses du repas, et il favorise la satiété.']];
 // January reset : liens à compléter (en attendant : boutique)
 const RESET_ON = true; // passer à true uniquement après le go de Clem le 26/12
-const RESET_URL = { reg: 'https://shop.sellingathome.com/clemencemarchadour/products/470008', bf: 'https://shop.sellingathome.com/clemencemarchadour/products/470171', pd: 'https://shop.sellingathome.com/clemencemarchadour/products/471292', trio: 'https://shop.sellingathome.com/clemencemarchadour/products/471294' };
+const RESET_URL = { reg: 'https://carbsandfat.netlify.app', bf: 'https://shop.sellingathome.com/clemencemarchadour/products/470171', pd: 'https://shop.sellingathome.com/clemencemarchadour/products/471292', trio: 'https://shop.sellingathome.com/clemencemarchadour/products/471294' };
 const RESET_ROWS = [['reg', 'Carbs & Fat Control', '320', '272'], ['bf', 'Boost & Flow', '265', '225'], ['pd', 'Poids & Détox', '199', '169']];
 const resetRow = ([k, n], i) => `<a href="${RESET_URL[k] || C.shop}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;padding:12px 0;text-decoration:none;color:inherit;${i ? 'border-top:1px solid var(--filet)' : ''}"><span class="grow" style="font-size:15px">${n}</span><u class="small" style="color:var(--brun);white-space:nowrap">Voir mon prix ›</u></a>`;
 function resetBanner() {
