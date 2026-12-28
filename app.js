@@ -272,13 +272,13 @@ function motDuJour() {
   return FETES_MOTS[t] || (C.special && C.special[md]) || C.mots[((diffDays('2026-11-09', t) % C.mots.length) + C.mots.length) % C.mots.length];
 }
 function showMot(after) {
+  if (!document.querySelector('.bmodal') && ((RESET_POP_ON && today() >= '2026-12-26' && today() <= '2027-01-04' && !(S.bsdSeen || {}).resetPop) || /reset_pop=1/.test(location.search))) return showResetPop(() => showMot(after));
   if (L.motSeen === today() || document.querySelector('.bmodal')) return after && after();
   L.motSeen = today(); save();
   const ph = bsdPhase();
   if (ph && (S.bsdSeen || {})[ph] !== 1) return showBsd(ph, after);
   if (bsdWe() && !(S.bsdSeen || {}).fin && finList().length) return showFin(finList(), after);
   const nw = C.recipes.filter(r => r.added === today());
-  if ((RESET_POP_ON && today() >= '2026-12-26' && today() <= '2027-01-04' && !(S.bsdSeen || {}).resetPop) || /reset_pop=1/.test(location.search)) return showResetPop(() => nw.length ? showNew(nw, after) : after && after());
   if (nw.length) return showNew(nw, after);
   const h = new Date().getHours(), p = prenom();
   const hi = (h < 12 ? 'Bonjour' : h < 18 ? 'Bel après-midi' : 'Bonsoir') + (p ? ' ' + p : '');
