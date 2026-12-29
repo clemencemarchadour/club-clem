@@ -7,13 +7,14 @@ const $ = (s, el = document) => el.querySelector(s);
 const app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ICON = {
+  guides: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5Z"/><path d="M12 6.5v13"/></svg>',
   journee: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
   table: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 11h18a9 9 0 0 1-18 0Z"/><path d="M9 21h6M12 7c0-2 1.5-3 3-3M8 8c0-1.5 1-2.5 2-3"/></svg>',
   bouger: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 16.5h19v1.5a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1Z"/><path d="M2.5 16.5V9.5l4-1 2 2.5 5 2.5 6 1.5c1 .3 2 1 2 2.5"/><path d="M9 11l1-1.5M11 12l1-1.5M13 13l1-1.5"/></svg>',
   rituel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11Z"/><path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5"/></svg>',
   journal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h12a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5Z"/><path d="M8 3.5v17"/><path d="M13.5 14.5s-2.5-1.5-2.5-3a1.2 1.2 0 0 1 2.5-.5 1.2 1.2 0 0 1 2.5.5c0 1.5-2.5 3-2.5 3Z"/></svg>'
 };
-const TABS = [['journee', 'Ma journée'], ['table', 'À table'], ['bouger', 'Bouger'], ['rituel', 'Mon rituel'], ['journal', 'Mon journal']];
+const TABS = [['journee', 'Ma journée'], ['table', 'À table'], ['bouger', 'Bouger'], ['rituel', 'Mon rituel'], ['journal', 'Mon journal'], ['guides', 'Guides']];
 const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const SPORTS = ['Marche', 'Course', 'Vélo', 'Natation', 'Yoga', 'Pilates', 'Renfo / salle', 'Danse', 'Cours collectif', 'Autre'];
@@ -218,7 +219,7 @@ sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') { C = null; loginVi
 function render() {
   // Jour actif = jour où la cliente ouvre l'app (validé par Clem)
   if (typeof S === 'object' && S && !(S.open || {})[today()]) { (S.open = S.open || {})[today()] = 1; save(); }
-  const v = { journee: vJournee, table: vTable, bouger: vBouger, rituel: vRituel, journal: vJournal, profil: vProfil }[ui.tab];
+  const v = { journee: vJournee, table: vTable, bouger: vBouger, rituel: vRituel, journal: vJournal, guides: vGuidesTab, profil: vProfil }[ui.tab];
   const full = ui.sub === 'seance';
   app.innerHTML = `<div class="wrap">${v()}</div>${full ? '' : nav()}`;
   document.body.classList.toggle('nonav', full);
@@ -890,6 +891,7 @@ function vBouger() {
   <div class="chips lvl">${Object.entries(LEVELS).map(([k, v]) => `<button class="chip ${S.level === k ? 'on' : ''}" data-act="level" data-v="${k}">${v[0]}</button>`).join('')}</div>
   ${groups.map(([g, l]) => `<h3 class="mt2" id="g_${g}">${l}</h3>${Object.entries(C.seances).filter(([, s]) => s.g === g).map(([id, s]) => seanceCard(id, s)).join('')}`).join('')}
   <button class="btn ghost full mt2" data-go="bouger|exos|">Tous les exercices</button>`)}
+  <div class="card tap row" data-go="guides|guide|sommeil" style="padding:14px 16px;margin-top:12px"><div class="grow"><span class="lab">Mes guides</span><div class="serif" style="font-size:17px;margin-top:4px">Sommeil, stress et activité physique</div></div><span class="muted">›</span></div>
   ${fold('souffle', '🫧', 'Respirer & lâcher prise', 'Cohérence cardiaque, anti-fringale, respiration carrée', souffleCard())}
   <p class="fine mt">Écoute ton corps : en cas de douleur, arrête l'exercice. En cas de problème de santé, demande l'avis de ton médecin.</p>`;
 }
@@ -1190,6 +1192,128 @@ function vGuide() {
   <li>Un mètre ruban souple, bien à plat, sans serrer.</li>
   <li>Debout, détendue, sans rentrer le ventre.</li>
   <li>Une fois toutes les deux semaines suffit, ton corps change plus lentement qu'on ne le croit.</li></ul></div>`;
+}
+
+/* ---------- Mes guides (ebook Mon Programme) ---------- */
+const gP = t => `<p style="line-height:1.6;margin:0 0 12px">${t}</p>`;
+const gH = t => `<span class="lab" style="display:block;margin:18px 0 8px;color:var(--or)">${t}</span>`;
+const gL = a => `<ul class="clean" style="margin:0 0 12px">${a.map(x => `<li style="line-height:1.5">${x}</li>`).join('')}</ul>`;
+const gBox = (t, d) => `<div style="background:var(--lin);border-radius:12px;padding:14px 16px;margin:0 0 12px"><b style="color:var(--brun)">${t}</b><p class="small" style="margin:6px 0 0;line-height:1.5">${d}</p></div>`;
+const gDuo = (a, b, ta = 'On fait', tb = 'On évite') => `<div class="grid2" style="margin:0 0 12px"><div style="background:var(--lin);border-radius:12px;padding:12px 14px"><span class="lab" style="color:var(--sauge-f)">✓ ${ta}</span>${gL(a)}</div><div style="background:var(--lin);border-radius:12px;padding:12px 14px"><span class="lab" style="color:var(--brun)">✗ ${tb}</span>${gL(b)}</div></div>`;
+const gCP = (pid, nom, d, quand) => `<div style="border:1.5px solid var(--or);border-radius:14px;padding:14px 16px;margin:16px 0 12px"><span class="lab" style="color:var(--or)">✦ Coup de pouce</span><div class="serif" style="font-size:19px;margin-top:6px">${nom}</div><p class="small" style="margin:6px 0 0;line-height:1.5">${d}</p>${quand ? `<p class="small muted" style="margin:6px 0 0">→ ${quand}</p>` : ''}<button class="link" style="margin-top:8px" data-go="rituel|fiche|${pid}">Voir la fiche ›</button></div>`;
+const GUIDES = [
+ { id: 'corps', t: 'Comprendre mon corps', d: 'Les bases pour avancer sans te priver', items: [
+  { id: 'macros', t: 'Les macronutriments', html: () => gP("Avancer durablement ne se joue pas dans la privation, mais dans la compréhension. Ton corps est une mécanique de précision : lui donner les bons carburants, au bon moment, c'est la base de tout changement qui dure.") +
+    gBox('Les protéines · repère ~70 g par jour', 'Essentielles à la satiété, aux muscles et au bon fonctionnement de tes cellules. Elles évitent la fonte musculaire quand ton corps change.') +
+    gBox('Les glucides · repère ~260 g par jour', "Ta principale source d'énergie. Privilégie les glucides complexes à index glycémique bas : céréales complètes, légumineuses.") +
+    gBox('Les lipides · repère ~70 g par jour', "Indispensables, même pour mincir. Les bons gras (oméga 3, huiles végétales) soutiennent le métabolisme, la peau et l'équilibre hormonal.") +
+    gBox('Les micronutriments', "Vitamines, minéraux, oligo-éléments : ils orchestrent tout. Une assiette colorée et variée t'en apporte suffisamment, les compléments comblent les manques.") },
+  { id: 'ig', t: "Les glucides et l'index glycémique", html: () => gP("L'index glycémique (IG) mesure la vitesse à laquelle un aliment fait monter ta glycémie. Plus il est élevé, plus le pic d'insuline est fort, et plus le stockage des graisses est favorisé.") +
+    gBox('IG faible (moins de 55) : à privilégier', 'Lentilles, pois chiches, haricots rouges · noix, amandes, cacahuètes · quinoa, riz complet · chocolat noir 70 % · pomme, poire, kiwi, myrtilles, agrumes · légumes verts.') +
+    gBox('IG moyen (55 à 70) : avec modération', "Pâtes complètes · riz blanc · flocons d'avoine · pain complet · coulis de tomate · banane mûre.") +
+    gBox('IG élevé (plus de 70) : à limiter', 'Pâtes blanches bien cuites · galettes de riz · raisins secs, dattes · pain blanc, pain de mie · bonbons, biscuits industriels · céréales sucrées · sodas et jus de fruits.') +
+    gP("<b>À retenir :</b> manger à IG bas, c'est la réponse la plus directe aux fringales.") +
+    gCP('antisucres', 'Anti-Sucres', "Il aide à réguler le pic de glucose après le repas et à réduire les envies de sucre.", 'Avant le repas le plus important de la journée') },
+  { id: 'proteines', t: 'Protéines et bons gras', html: () => gP("Les protéines sont précieuses : elles rassasient durablement et préservent tes muscles. Tu peux les trouver dans l'animal comme dans le végétal.") +
+    gBox('Protéines animales', 'Viandes blanches, poissons, œufs, produits laitiers. Des sources complètes : préfère les versions de qualité (Label Rouge, bio, poissons sauvages).') +
+    gBox('Protéines végétales', "Lentilles, pois chiches, tofu, tempeh, céréales complètes. À combiner entre elles pour un apport complet.") +
+    gH('Choisir les bons gras') +
+    gBox('Oméga 3', 'Poissons gras (saumon, sardines, maquereau), noix, graines de lin, huile de colza. Anti-inflammatoires, essentiels au cerveau et aux hormones.') +
+    gBox('Oméga 6', "Huile de tournesol, soja, noix. Nécessaires mais souvent trop présents dans notre alimentation : à équilibrer avec les oméga 3.") +
+    gBox('Oméga 9', "Huile d'olive, avocat, amandes. Protecteurs du cœur. L'huile d'olive est à privilégier au quotidien.") },
+  { id: 'vitamines', t: 'Les vitamines essentielles', html: () => gP("Ton corps ne sait pas fabriquer seul la plupart des vitamines. Chacune a un rôle précis : métabolisme, peau, immunité, hormones.") +
+    gBox('Vitamine A', 'Peau, protection contre le vieillissement cutané. Carottes, patate douce, mangue, foie.') +
+    gBox('Vitamine B2', 'Énergie, métabolisme des graisses et des glucides. Œufs, produits laitiers, amandes, champignons.') +
+    gBox('Vitamine B5', "Métabolisme énergétique. Champignons, poulet, avocat, œufs, légumineuses.") +
+    gBox('Vitamine B12', 'Cellules et système nerveux. Viandes, poissons, fruits de mer, produits laitiers.') +
+    gBox('Vitamine C', 'Collagène, renouvellement cellulaire, immunité. Agrumes, kiwi, poivron rouge, brocoli.') +
+    gBox('Vitamine D', "Os, immunité, humeur. Le soleil (15 à 20 min par jour), les poissons gras, le jaune d'œuf.") +
+    gBox('Vitamine E', 'Antioxydant puissant pour la peau. Noix, amandes, avocat, huile de germe de blé.') +
+    gBox('Sélénium et zinc', 'Le sélénium soutient la thyroïde, le zinc protège la peau et l\'immunité. Noix du Brésil, fruits de mer.') },
+  { id: 'eau', t: 'Superaliments et eau', html: () => gH("L'eau, ton premier geste") +
+    gP("Ton corps est composé à 70 % d'eau, et tu en perds 2,5 à 3 litres toutes les 24 heures. L'eau soutient le métabolisme, la circulation, l'élimination et la qualité de ta peau. <b>Objectif : 2 litres minimum par jour.</b>") +
+    gBox('Les bonnes boissons', "Eau plate ou gazeuse · tisanes · thé vert (antioxydant et drainant) · eau citronnée le matin à jeun · bouillons de légumes maison.") +
+    gH('Les superaliments') +
+    gP("Thé vert · safran · pamplemousse · pomme · konjac · psyllium · graines de chia · fromage blanc · légumineuses · fruits oléagineux · vinaigre de cidre · myrtilles · légumes à feuilles vertes · agrumes · oignons.") +
+    gCP('daily', 'Daily Superfood', "115 nutriments essentiels, riches en protéines, vitamines, minéraux et antioxydants, pour faire le plein le matin et accompagner la détox de ton organisme.", 'Le matin, au petit-déjeuner') },
+  { id: 'sucre', t: "L'addiction au sucre", html: () => gP("Ce n'est pas une question de volonté, c'est de la biochimie. Quand tu manges du sucre, ton cerveau libère de la dopamine, la molécule du plaisir, et il en réclame de plus en plus. En parallèle, le sucre provoque un pic d'insuline puis une chute de glycémie : le fameux coup de barre. Et la solution instinctive, c'est de reprendre du sucre. Le piège est refermé.") +
+    gH('4 stratégies pour t\'en libérer') +
+    gL(["<b>Des protéines au petit-déjeuner</b> : elles stabilisent ta glycémie dès le matin et calment les envies toute la journée.", "<b>Ne saute aucun repas</b> : la faim est le premier déclencheur des compulsions sucrées.", "<b>Repère tes déclencheurs</b> : stress, ennui, fatigue. Le sucre répond souvent à une émotion, pas à une vraie faim.", "<b>Remplace, ne supprime pas</b> : chocolat noir 70 %, fruits, oléagineux. La privation totale amplifie toujours le manque."]) +
+    gCP('antisucres', 'Anti-Sucres', "Mûrier blanc breveté, pépins de raisin et chrome pour aider à réguler le pic de glucose, réduire les envies de sucre et soutenir le GLP-1 (hormone de la satiété).", 'Avant le repas le plus important de la journée') },
+  { id: 'hormones', t: 'Hormones et silhouette', html: () => gP("Tu manges bien, tu bouges, et pourtant ça stagne ? Avant de te remettre en question, regarde du côté de tes hormones.") +
+    gBox('Le cortisol, l\'hormone du stress', "Quand il reste élevé, il favorise le stockage au niveau du ventre et ouvre l'appétit. Gérer ton stress fait partie du chemin.") +
+    gBox("L'insuline, l'hormone du stockage", "Une glycémie en montagnes russes, c'est un signal répété de « stockage ». Manger à IG bas est la réponse la plus directe.") +
+    gBox('Œstrogènes et progestérone', "Les déséquilibres du cycle modifient la répartition des graisses et la rétention d'eau. L'alimentation peut aider à les équilibrer.") +
+    gBox('Leptine et ghréline', "La leptine (satiété) et la ghréline (faim) dépendent directement de ton sommeil. Mal dormir, c'est avoir physiquement plus faim.") +
+    gCP('mood', 'Mood & Stress', "Il accompagne la résistance au stress et la qualité du sommeil, pour désamorcer le stockage au niveau du ventre lié au cortisol.", 'Le soir, avant le coucher') +
+    gCP('equilibre', 'Équilibre Féminin', "Sauge, houblon, cyprès, alchémille et prêle pour accompagner les fluctuations hormonales et la rétention d'eau.", 'Dès les premiers déséquilibres du cycle') },
+  { id: 'progressif', t: 'Avancer pas à pas', html: () => gP("Au début, la motivation est forte : on veut tout bien faire, tout de suite. Tout cuisiner maison, supprimer le sucre, suivre toutes les recommandations en même temps. Mais entre le travail, la famille, la fatigue et les imprévus, cette exigence devient vite une pression. La charge mentale monte, la frustration arrive, et on abandonne. Ce qui fonctionne vraiment, c'est la progression.") +
+    gH('Une habitude à la fois') +
+    gL(['Ajouter des légumes à un repas que tu fais déjà', 'Améliorer ton petit-déjeuner en priorité', 'Avoir une collation simple à portée de main', 'Cuisiner un peu plus souvent, sans viser la perfection']) +
+    gBox('Organiser tes repas', "Prendre un peu de temps pour y penser évite beaucoup de choix rapides. Fais ta liste de courses, garde des aliments simples à la maison.") +
+    gBox('Écouter ton corps', "Apprends à reconnaître ta vraie faim, ta satiété et tes envies émotionnelles. C'est plus utile que n'importe quelle règle rigide.") +
+    gBox('Ne pas chercher la perfection', "Personne ne mange parfaitement tous les jours. Ce qui compte, c'est ce que tu fais la plupart du temps, pas les exceptions.") +
+    gP("<b>Les petits changements répétés deviennent des automatismes. Et ce sont eux qui transforment vraiment ton quotidien.</b>") }
+ ] },
+ { id: 'forme', t: 'Ma forme', d: 'Sommeil, stress et mouvement', items: [
+  { id: 'sommeil', t: 'Le sommeil, ton allié méconnu', html: () => gP("Le manque de sommeil ralentit le métabolisme, fait monter le cortisol et stimule la faim. La régénération de tes cellules fonctionne moins bien, et la fatigue pousse au grignotage et à moins bouger.") +
+    gBox('Ce que le sommeil t\'apporte', "Récupération physique et mentale · régénération des cellules et des muscles · concentration et mémoire · énergie · régulation du stress et des hormones.") +
+    gDuo(['Dormir 7 à 9 h, à horaires fixes', 'Bouger dans la journée', 'Un rituel de détente le soir', 'Une chambre sombre et fraîche (18-19 °C)'], ["Les écrans jusqu'à l'endormissement", 'Les boissons énergisantes le soir', 'Les nuits courtes à répétition', 'Les siestes de plus de 20 min']) +
+    gBox('Mes astuces', "Pas d'écran 1 h avant de dormir · 10 à 15 min d'étirements le soir · pas de caféine après 14 h · le même rituel de coucher chaque soir.") +
+    gCP('mood', 'Mood & Stress', "Il agit sur l'humeur, la résistance au stress et la qualité du sommeil.", 'Le soir, avant le coucher') },
+  { id: 'stress', t: 'Stress et activité physique', html: () => gH("Le stress, l'ennemi silencieux") +
+    gP("Un cortisol qui reste élevé est l'un des premiers freins quand on veut mincir, surtout au niveau du ventre. Prendre soin de ton stress est aussi important que ton alimentation.") +
+    gBox('Mes solutions anti-stress', "Écrire un journal · écouter de la musique · planifier, s'organiser · faire une pause pour toi · des exercices de respiration (dans l'onglet Bouger) · une journée 100 % toi · faire du sport · parler à une amie.") +
+    gBox('Pour mieux dormir', "Podcasts relaxants · lecture · moins d'écrans · méditation guidée · bain chaud · tisanes apaisantes (valériane, mélisse, camomille) · étirements doux.") +
+    gH("L'activité physique") +
+    gP("L'objectif n'est pas d'enchaîner les séances intenses, mais d'intégrer le mouvement à ton quotidien. Cardio + renforcement + mouvement au quotidien, c'est la formule gagnante.") +
+    gDuo(['30 min de marche par jour', '2 à 3 séances par semaine', 'Étirements 10 min, 3 fois par semaine', "Les escaliers plutôt que l'ascenseur", 'Des objectifs réalistes'], ['Les séances très intenses dès le début', 'Compenser par le sport après un repas plus riche', 'Un programme trop rigide', 'Négliger la récupération', 'Te décourager au bout de 2 semaines']) +
+    `<button class="btn ghost full" data-go="bouger||">Voir mes séances</button>` +
+    gCP('mood', 'Mood & Stress', "Il agit en synergie sur l'humeur, la résistance au stress et le sommeil, pour lever l'un des freins les plus silencieux.", 'Le soir, avant le coucher') }
+ ] },
+ { id: 'bonus', t: 'Bonus thématiques', d: 'Pour aller plus loin', items: [
+  { id: 'thyroide', t: 'La thyroïde', html: () => gP("La thyroïde règle ton métabolisme de base : l'énergie que ton corps dépense au repos. Quand elle ralentit, tout peut stagner, même avec une alimentation irréprochable. Ce n'est pas dans ta tête, c'est dans ta biologie.") +
+    gH('Les nutriments qui l\'aident') +
+    gL(["<b>Sélénium</b> : noix du Brésil (2 à 3 par jour), poissons, œufs.", '<b>Zinc</b> : viandes, fruits de mer, graines de courge, légumineuses.', '<b>Iode</b> : poissons de mer, produits laitiers, avec modération.', "<b>Oméga 3</b> : ils réduisent l'inflammation qui peut la perturber."]) +
+    gBox('Les aliments « goitrogènes »', "Choux, brocolis et soja crus peuvent, en grande quantité, gêner l'absorption de l'iode. La cuisson réduit beaucoup cet effet : pas besoin de les supprimer, il suffit de les cuire.") +
+    gH('Mode de vie') +
+    gL(['Éviter le jeûne intermittent trop strict', 'Des repas réguliers et nourrissants, sans en sauter', 'Un sport doux : yoga, marche, natation', 'La gestion du stress en priorité']) +
+    `<p class="small muted" style="line-height:1.5">Cette fiche s'adresse aux personnes sans pathologie thyroïdienne diagnostiquée ni traitement. Si tu es suivie ou sous traitement, parles-en à ton médecin avant de changer ton alimentation.</p>` },
+  { id: 'emotions', t: 'La nourriture émotionnelle', html: () => gP("Manger ses émotions n'est pas une faiblesse. C'est un mécanisme de réconfort appris, et on peut le désapprendre.") +
+    gDuo(['Elle arrive progressivement', "N'importe quel aliment convient", "Elle s'arrête quand tu es rassasiée", 'Pas de culpabilité après'], ['Elle arrive soudainement', "Envie d'un aliment précis", 'Elle continue malgré la satiété', 'De la culpabilité après'], 'Faim physique', 'Faim émotionnelle') +
+    gBox('Repérer tes déclencheurs', "Pendant une semaine, note dans « Mon journal » ce que tu manges et surtout comment tu te sentais avant. Les déclencheurs les plus fréquents : stress, solitude, ennui, fatigue, sentiment d'échec.") +
+    gH('Mon mini protocole anti-compulsion') +
+    gL(["<b>La règle des 10 minutes</b> : quand l'envie arrive, attends. Elle passe souvent toute seule.", "<b>Nomme l'émotion</b> : en prendre conscience désamorce souvent l'automatisme.", "<b>Propose une alternative</b> : une marche, un appel à une amie, de la musique.", "<b>Sans jugement</b> : la culpabilité entretient le cycle. Pas de perfection, juste de la progression."]) },
+  { id: 'perimenopause', t: 'Hormones et périménopause', html: () => gP("À partir de 40 ans, les œstrogènes et la progestérone commencent à fluctuer. Elles jouent un rôle central dans la répartition des graisses, la rétention d'eau et le sommeil. Comprendre cette transition, c'est arrêter de te battre contre ton corps.") +
+    gH('Ce qui change, et pourquoi') +
+    gL(['<b>Le ventre</b> : la baisse des œstrogènes déplace les graisses vers le centre du corps.', "<b>La rétention d'eau</b> : des gonflements au fil des fluctuations hormonales.", "<b>La sensibilité à l'insuline baisse</b> : manger à IG bas devient essentiel.", '<b>Le sommeil se dérègle</b>, et avec lui le cortisol et la faim.']) +
+    gH('Adapter ton alimentation') +
+    gL(['Plus de protéines, pour préserver tes muscles', 'Des phytoœstrogènes naturels : soja, lin, pois chiches, en quantité raisonnable', 'Calcium et vitamine D : sardines, amandes, produits laitiers, soleil', "Moins d'alcool et de caféine, qui amplifient les symptômes"]) +
+    gBox('Adapter ton sport', "Un renforcement léger préserve tes os, booste le métabolisme et améliore la sensibilité à l'insuline. Le yoga et le Pilates soutiennent le périnée et apaisent le stress.") +
+    gCP('equilibre', 'Équilibre Féminin', "Sauge, houblon, cyprès, alchémille et prêle pour accompagner cette transition : un sommeil plus apaisé et des cycles plus réguliers.", 'Dès les premiers symptômes') +
+    gCP('collagene', 'Collagène Liquide', "Il soutient la fermeté de la peau pendant cette période de bouleversements hormonaux.", 'Le matin, toujours au même moment') },
+  { id: 'metabolisme', t: 'Relancer son métabolisme', html: () => gP("La stagnation, tout le monde la rencontre un jour. Ce n'est ni un échec ni le signe que rien ne marche : c'est une réaction naturelle du corps, qu'on peut anticiper.") +
+    gH('Pourquoi le métabolisme ralentit') +
+    gL(["<b>L'adaptation</b> : à force de changer, ton corps s'ajuste et dépense moins d'énergie pour les mêmes efforts.", '<b>Moins de muscle</b>, donc moins de dépense au repos.', "<b>Pas assez de protéines</b>, ce qui freine l'énergie dépensée pour digérer.", '<b>Le sommeil et le stress</b> : un cortisol élevé freine la dépense.']) +
+    gH('Adapter ton alimentation') +
+    gL(['Ne jamais descendre sous tes vrais besoins, avec des protéines à chaque repas', 'Miser sur les aliments qui réchauffent : thé vert, piment, agrumes', 'Bien boire, indispensable au métabolisme']) +
+    gH('Adapter ton sport') +
+    gL(['Du renforcement musculaire pour préserver tes muscles', 'Varier les intensités', 'Bouger un peu même les jours de repos']) +
+    gCP('bodyboost', 'Anti-Sucres + Body Boost', "Le duo relance métabolisme : Anti-Sucres régule les pics de glycémie et les envies de sucre, Body Boost agit sur 4 axes : brûler plus, manger moins, absorber moins, mieux fonctionner.", 'Body Boost le matin au petit-déjeuner, Anti-Sucres avant le repas principal') }
+ ] }
+];
+const guideFind = id => { for (const g of GUIDES) { const it = g.items.find(i => i.id === id); if (it) return [g, it]; } return [null, null]; };
+function vGuidesTab() { return ui.sub === 'guide' ? vGuideItem(ui.arg) : vGuides(); }
+function vGuides() {
+  return `<h2>Mes guides</h2><p class="muted" style="margin:-4px 0 14px">Tout ce qu'il faut savoir pour avancer sereinement.</p>
+  ${GUIDES.map(g => `<span class="lab" style="display:block;margin:18px 0 8px">${g.t}</span>${g.items.map(i => `<div class="card tap row" data-go="guides|guide|${i.id}" style="padding:14px 16px;margin-bottom:8px"><div class="grow serif" style="font-size:17px">${i.t}</div><span class="muted">›</span></div>`).join('')}`).join('')}
+  <p class="small muted center" style="margin-top:18px;line-height:1.5">Ces fiches sont des repères bien-être et ne remplacent pas l'avis de ton médecin. Enceinte, allaitante ou sous traitement : demande-lui conseil avant de changer ton alimentation ou de prendre des compléments.</p>`;
+}
+function vGuideItem(id) {
+  const [g, it] = guideFind(id); if (!it) return vGuides();
+  const i = g.items.indexOf(it), nx = g.items[i + 1];
+  return `${back('Mes guides', 'guides')}<span class="lab" style="display:block;margin-top:10px;color:var(--or)">${g.t}</span><h2 style="margin-top:6px">${it.t}</h2><div class="card">${it.html()}</div>
+  ${nx ? `<button class="btn ghost full" data-go="guides|guide|${nx.id}">Fiche suivante ›</button>` : `<button class="btn ghost full" data-go="guides||">Retour à mes guides</button>`}`;
 }
 
 /* ---------- Profil ---------- */
