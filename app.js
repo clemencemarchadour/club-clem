@@ -1302,6 +1302,60 @@ const GUIDES = [
     gCP('bodyboost', 'Anti-Sucres + Body Boost', "Le duo relance métabolisme : Anti-Sucres régule les pics de glycémie et les envies de sucre, Body Boost agit sur 4 axes : brûler plus, manger moins, absorber moins, mieux fonctionner.", 'Body Boost le matin au petit-déjeuner, Anti-Sucres avant le repas principal') }
  ] }
 ];
+const SAISON = [
+ ['Janvier', 'Ananas · avocat · banane · citron · clémentine · datte · grenade · kiwi · litchi · mandarine · mangue · orange · pamplemousse · papaye · poire · pomme', 'Carotte · céleri · chou blanc, rouge, frisé · citrouille · cresson · endive · mâche · oignon · poireau · pomme de terre · salsifis · topinambour'],
+ ['Février', 'Ananas · avocat · banane · citron · clémentine · kiwi · litchi · mandarine · mangue · orange · pamplemousse · papaye · poire · pomme · grenade', 'Carotte · céleri · chou blanc, rouge, frisé · citrouille · endive · mâche · oignon · poireau · pomme de terre · salsifis · topinambour'],
+ ['Mars', 'Ananas · avocat · banane · citron · kiwi · mandarine · mangue · orange sanguine · pamplemousse · papaye · pomme', 'Carotte · céleri · chou blanc, rouge, frisé, rave · endive · oignon blanc · poireau · salsifis'],
+ ['Avril', 'Avocat · banane · citron · kiwi · litchi · mangue · papaye', 'Ail · asperge blanche · bette · carotte · chou blanc, rouge, rave · épinard · laitue · oignon blanc · radis'],
+ ['Mai', 'Avocat · banane · citron · fraise · fraise des bois · kiwi · mangue · papaye · rhubarbe', 'Ail · asperge blanche et verte · aubergine · betterave · chou-fleur, rave · concombre · épinard · fenouil · petit pois · pomme de terre · radis'],
+ ['Juin', 'Banane · cerise · citron · fraise · framboise · groseille · melon · nectarine · pastèque · pêche · rhubarbe', 'Ail · artichaut · aubergine · betterave · brocoli · courgette · fenouil · haricot · petit pois · poivron · pomme de terre · radis'],
+ ['Juillet', 'Abricot · airelle · banane · cassis · cerise · citron · fraise · framboise · litchi · melon · mûre · myrtille · nectarine · pastèque · pêche', 'Artichaut · aubergine · brocoli · concombre · courgette · fenouil · haricot · maïs · poivron · potiron · radis · tomate'],
+ ['Août', 'Abricot · amande · banane · cassis · figue · fraise · framboise · melon · mirabelle · mûre · myrtille · nectarine · pêche · poire · prune', 'Aubergine · betterave · brocoli · carotte · chou · concombre · courgette · fenouil · haricot · maïs · oignon · poivron · tomate'],
+ ['Septembre', 'Amande · avocat · banane · châtaigne · citron · coing · figue · framboise · litchi · mangue · marron · melon · noisette · noix · poire · prune · raisin', 'Artichaut · aubergine · betterave · brocoli · carotte · céleri · chou · citrouille · courge · courgette · épinard · panais · poivron · potiron'],
+ ['Octobre', 'Avocat · banane · châtaigne · citron · coing · datte · figue · litchi · mandarine · mangue · marron · noisette · noix · poire · pomme · prune · raisin', 'Betterave · brocoli · carotte · céleri · chou · citrouille · courge · cresson · épinard · fenouil · oignon · panais · poireau · potimarron · topinambour'],
+ ['Novembre', 'Ananas · avocat · banane · châtaigne · citron · clémentine · datte · grenade · kiwi · mandarine · mangue · marron · noix · orange · poire · pomme', 'Betterave · carotte · céleri · chou · citrouille · courge · cresson · endive · épinard · fenouil · mâche · oignon · panais · poireau · potimarron · salsifis'],
+ ['Décembre', 'Ananas · avocat · banane · châtaigne · citron · clémentine · datte · grenade · kiwi · mandarine · mangue · noix · orange · poire · pomme', 'Betterave · carotte · céleri · chou · citrouille · courge · cresson · endive · épinard · mâche · oignon · panais · poireau · potimarron · salsifis · topinambour']
+];
+const saisonHtml = () => { const m = new Date().getMonth(); const one = ([n, f, l], cur) => `<span class="lab" style="display:block;margin:0 0 6px;color:var(--brun)">Fruits</span><p class="small" style="margin:0 0 10px;line-height:1.5">${f}</p><span class="lab" style="display:block;margin:0 0 6px;color:var(--brun)">Légumes</span><p class="small" style="margin:0;line-height:1.5">${l}</p>`;
+  return gP("Manger de saison, c'est plus de goût, plus de nutriments, et souvent moins cher.") + `<div style="border:1.5px solid var(--or);border-radius:14px;padding:14px 16px;margin:0 0 14px"><span class="lab" style="color:var(--or)">Ce mois-ci · ${SAISON[m][0]}</span><div style="margin-top:10px">${one(SAISON[m])}</div></div>` +
+  SAISON.map((s, i) => i === m ? '' : `<details style="background:var(--lin);border-radius:12px;padding:12px 16px;margin:0 0 8px"><summary style="cursor:pointer;font-weight:500">${s[0]}</summary><div style="margin-top:10px">${one(s)}</div></details>`).join(''); };
+const GUIDES_ALIM = { id: 'alim', t: 'Mon alimentation', d: 'Rééquilibrage, batch cooking et placard', items: [
+  { id: 'reequilibrage', t: 'Rééquilibrage ou régime ?', html: () => gP("Un rééquilibrage, ce n'est pas manger moins, c'est manger mieux. Et c'est ce qui fait toute la différence sur la durée.") +
+    gBox('Mon assiette équilibrée', '<b>50 %</b> de légumes et de fruits · <b>25 %</b> de protéines · <b>25 %</b> de glucides complexes.') +
+    gDuo(['Personnalisé et durable', 'Manger mieux, pas moins', 'Des aliments bruts et de saison', 'On regarde les nutriments', 'Les plaisirs du quotidien gardés', 'Des résultats qui durent'], ['Standardisé et ponctuel', 'Manger moins, donc frustration', 'Substituts et produits industriels', 'On compte les calories', 'Carences et privation', 'Effet yoyo assuré'], 'Rééquilibrage', 'Régime classique') },
+  { id: 'batch', t: 'Le batch cooking', html: () => gP("Pour manger plus sainement, ne pas sauter de repas et alléger ta charge mentale : le batch cooking. Tu cuisines en une fois dans la semaine, et les autres jours, tu n'as plus qu'à assembler ou réchauffer.") +
+    gBox('Option 1 · Préparer les ingrédients', "Cuire le riz, les lentilles, rôtir les légumes, griller le poulet… Au moment du repas, il ne reste qu'à assembler. Idéal pour garder de la souplesse.") +
+    gBox('Option 2 · Préparer les recettes', "Cuisiner les recettes de A à Z et remplir des lunchbox pour la semaine. Simple, mais attention à la conservation : 3 à 4 jours maximum.") +
+    gDuo(['Un grand verre d\'eau au réveil', 'Cuisiner le plus possible', 'Des fruits et légumes de saison', 'Des céréales complètes', 'Écouter ta faim et ta satiété', '2 litres d\'eau par jour'], ['Les aliments ultra-transformés', 'Les boissons sucrées tous les jours', 'Les repas très riches le soir', 'Sauter des repas', 'Manger devant les écrans', 'La culpabilité']) +
+    `<button class="btn ghost full" data-go="table||">Voir mes recettes</button>` },
+  { id: 'placard', t: 'Les essentiels du placard', html: () => gP("Un placard bien rempli, c'est la clé pour cuisiner simple et équilibré même les soirs de fatigue.") +
+    gBox('Légumineuses', 'Lentilles vertes et corail · haricots rouges et blancs · pois chiches · flageolets · fèves') +
+    gBox('Céréales complètes', "Pâtes complètes · boulgour · quinoa · semoule · riz basmati · flocons d'avoine · pain complet au levain") +
+    gBox('Protéines', 'Blancs de volaille · jambon de volaille · yaourts · fromage blanc · œufs · tofu · tempeh · saumon · sardines et maquereaux') +
+    gBox('Fruits et légumes frais', 'Légumes et fruits de saison · pommes de terre et patates douces · oignons, ail, échalotes · salade verte') +
+    gBox('Oléagineux et graines', 'Amandes · cacahuètes · noisettes · noix · noix de cajou · graines de chia, lin, courge, sésame, tournesol') +
+    gBox('Surgelés', 'Poêlées de légumes nature · fruits bruts (framboises, mangue) · herbes · épinards · petits pois · crevettes décortiquées') +
+    gBox('Conserves', 'Coulis, sauce et concentré de tomate · maïs · sardines et maquereaux · pois chiches et lentilles · haricots blancs') +
+    gBox('Condiments', "Huiles d'olive et de colza · vinaigre de cidre et balsamique · purée d'oléagineux · moutarde · sauce soja · épices (curry, curcuma, cumin, ras el hanout) · herbes · cannelle, vanille · bouillon de légumes") +
+    gH('Les substituts malins') +
+    gL(['<b>Farine</b> : épeautre, châtaigne, noisette, pois chiches', '<b>Beurre</b> : avocat, huile, compote, banane écrasée, purée d\'oléagineux', '<b>Sucre blanc</b> : compote, stévia, miel, sucre de canne brut', '<b>Lait de vache</b> : avoine, soja, amande, riz, coco', '<b>Viande</b> : tofu, tempeh, pois chiches, lentilles, quinoa']) },
+  { id: 'saison', t: 'Fruits et légumes de saison', html: saisonHtml }
+] };
+const GUIDES_SOINS = { id: 'soins', t: 'Mes soins', d: 'Peau, cellulite et automassage', items: [
+  { id: 'peau', t: 'La peau et la cellulite', html: () => gP("Ta peau est le plus grand organe de ton corps, et elle est en première ligne quand ta silhouette change. Fermeté, élasticité, vergetures : le résultat dépend beaucoup des soins que tu lui apportes tout au long du chemin.") +
+    gP("Dans le derme, les fibroblastes fabriquent le collagène, l'acide hyaluronique et l'élastine. Ce sont eux qui assurent l'hydratation, la régénération et l'élasticité de ta peau.") +
+    gH('Comprendre la cellulite') +
+    gP("La cellulite, ce sont des cellules graisseuses qui grossissent dans l'hypoderme et compriment les petits vaisseaux sanguins et lymphatiques. C'est ce qui crée l'effet « peau d'orange ». Bonne nouvelle : on peut agir dessus, avec de la régularité.") +
+    gCP('bodyflow', 'Body Flow + Collagène : le duo anti-cellulite', "La cellulite se joue sur deux fronts. Body Flow soutient la circulation et le drainage, pour réduire l'effet capitonné. Le Collagène Liquide nourrit le derme en profondeur, pour une peau plus ferme et plus lisse.", 'Body Flow le matin · Collagène le matin, toujours au même moment') +
+    gBox('Bonus : la Crème Corps', "La Crème Corps Belles Sœurs nourrit et sublime la peau de l'extérieur. À appliquer après la douche, tous les jours.") },
+  { id: 'automassage', t: "L'automassage", html: () => gP("L'automassage stimule les fibroblastes grâce à une meilleure circulation du sang et de la lymphe, et aide à éliminer les déchets. En massant en profondeur, tu aides aussi à déloger les cellules graisseuses agglutinées.") +
+    gP("C'est aussi une meilleure récupération après le sport, une vraie détente musculaire, un meilleur sommeil et moins de stress.") +
+    gH('Les 2 gestes clés du rituel corps') +
+    gBox("L'automassage à l'huile", "Après la douche, sur peau encore humide. Pétrir, pincer, puis drainer vers les ganglions. 5 minutes par zone, pour une différence visible en quelques semaines.") +
+    gBox("L'hydratation, tous les jours", "Une peau qui change a besoin de nourrir ses fibres. La Crème Corps Belles Sœurs est l'alliée idéale : ne saute jamais cette étape.") +
+    gP("<b>Prends 10 minutes pour toi chaque jour. C'est un investissement sur la durée, pas un luxe.</b>") }
+] };
+GUIDES.splice(1, 0, GUIDES_ALIM); GUIDES.splice(3, 0, GUIDES_SOINS);
 const guideFind = id => { for (const g of GUIDES) { const it = g.items.find(i => i.id === id); if (it) return [g, it]; } return [null, null]; };
 function vGuidesTab() { return ui.sub === 'guide' ? vGuideItem(ui.arg) : vGuides(); }
 function vGuides() {
