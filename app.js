@@ -1599,10 +1599,10 @@ function showAnPop(after) {
   S.bsdSeen = S.bsdSeen || {}; S.bsdSeen.anPop = 1; save();
   const p = prenom(), o = document.createElement('div'); o.className = 'bmodal';
   o.innerHTML = `<div class="bbox center" style="padding:28px 24px 22px"><span class="lab" style="color:var(--or)">1er janvier 2027</span>
-  <h2 class="serif" style="font-size:30px;line-height:1.1;margin:12px 0 0">Bonne année${p ? ' ' + esc(p) : ''}\u00a0✨</h2>
-  <p style="margin:16px 0 0;line-height:1.6;color:var(--brun)">Merci d'avoir été là en 2026 et de m'avoir fait confiance.</p>
-  <p style="margin:10px 0 0;line-height:1.6;color:var(--brun)">Hâte qu'on vive 2027 ensemble, ici et sur Insta 🤎</p>
-  <p style="margin:10px 0 0;line-height:1.6;color:var(--brun)">Je reste à tes côtés, un petit pas après l'autre.</p>
+  <h2 class="serif" style="font-size:30px;line-height:1.1;margin:12px 0 0;text-wrap:balance">Bonne année${p ? ' ' + esc(p) : ''}\u00a0✨</h2>
+  <p style="margin:16px 0 0;line-height:1.6;color:var(--brun);text-wrap:balance">Merci d'avoir été là en 2026 et de m'avoir fait\u00a0confiance.</p>
+  <p style="margin:10px 0 0;line-height:1.6;color:var(--brun);text-wrap:balance">Hâte qu'on vive 2027 ensemble, ici et sur\u00a0Insta\u00a0🤎</p>
+  <p style="margin:10px 0 0;line-height:1.6;color:var(--brun);text-wrap:balance">Je reste à tes côtés, un petit pas après\u00a0l'autre.</p>
   <p class="serif" style="font-size:22px;margin:16px 0 0">Clem</p>
   <button class="btn full" style="margin-top:20px" id="bok">Merci 🤎</button></div>`;
   document.body.appendChild(o);
