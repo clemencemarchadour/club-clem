@@ -273,8 +273,9 @@ function motDuJour() {
   return FETES_MOTS[t] || (C.special && C.special[md]) || C.mots[((diffDays('2026-11-09', t) % C.mots.length) + C.mots.length) % C.mots.length];
 }
 function showMot(after) {
+  if (!document.querySelector('.bmodal') && ((today() === '2027-01-01' && !(S.bsdSeen || {}).anPop) || /an_pop=1/.test(location.search))) return showAnPop(() => showMot(after));
   if (!document.querySelector('.bmodal') && ((RESET_POP_ON && today() === '2026-12-31' && new Date().getHours() >= 8 && !(S.bsdSeen || {}).nyePop) || /nye_pop=1/.test(location.search))) return showNyePop(() => showMot(after));
-  if (!document.querySelector('.bmodal') && ((RESET_POP_ON && today() >= '2026-12-26' && today() <= '2027-01-04' && !(today() === '2026-12-31' && new Date().getHours() >= 8) && !(S.bsdSeen || {}).resetPop2) || /reset_pop=1/.test(location.search))) return showResetPop(() => showMot(after));
+  if (!document.querySelector('.bmodal') && ((RESET_POP_ON && today() >= '2026-12-26' && today() <= '2027-01-04' && !(today() === '2026-12-31' && new Date().getHours() >= 8) && today() !== '2027-01-01' && !(S.bsdSeen || {}).resetPop2) || /reset_pop=1/.test(location.search))) return showResetPop(() => showMot(after));
   if (L.motSeen === today() || document.querySelector('.bmodal')) return after && after();
   L.motSeen = today(); save();
   const ph = bsdPhase();
@@ -1594,6 +1595,19 @@ const RESET_URL = { reg: 'https://carbsandfat.netlify.app', bf: 'https://shop.se
 const RESET_ROWS = [['reg', 'Carbs & Fat Control', '320', '272'], ['bf', 'Boost & Flow', '265', '225'], ['pd', 'Poids & Détox', '199', '169']];
 const resetRow = ([k, n], i) => `<a href="${RESET_URL[k] || C.shop}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;padding:12px 0;text-decoration:none;color:inherit;${i ? 'border-top:1px solid var(--filet)' : ''}"><span class="grow" style="font-size:15px">${n}</span><u class="small" style="color:var(--brun);white-space:nowrap">Voir mon prix ›</u></a>`;
 const OFFRES_URL = 'https://offresjanuaryreset.netlify.app';
+function showAnPop(after) {
+  S.bsdSeen = S.bsdSeen || {}; S.bsdSeen.anPop = 1; save();
+  const p = prenom(), o = document.createElement('div'); o.className = 'bmodal';
+  o.innerHTML = `<div class="bbox center" style="padding:28px 24px 22px"><span class="lab" style="color:var(--or)">1er janvier 2027</span>
+  <h2 class="serif" style="font-size:30px;line-height:1.1;margin:12px 0 0">Bonne année${p ? ' ' + esc(p) : ''}\u00a0✨</h2>
+  <p style="margin:16px 0 0;line-height:1.6;color:var(--brun)">Merci d'avoir été là en 2026 et de m'avoir fait confiance.</p>
+  <p style="margin:10px 0 0;line-height:1.6;color:var(--brun)">Hâte qu'on vive 2027 ensemble, ici et sur Insta 🤎</p>
+  <p style="margin:10px 0 0;line-height:1.6;color:var(--brun)">Je reste à tes côtés, un petit pas après l'autre.</p>
+  <p class="serif" style="font-size:22px;margin:16px 0 0">Clem</p>
+  <button class="btn full" style="margin-top:20px" id="bok">Merci 🤎</button></div>`;
+  document.body.appendChild(o);
+  o.querySelector('#bok').onclick = () => { o.remove(); if (after) after(); };
+}
 function showNyePop(after) {
   S.bsdSeen = S.bsdSeen || {}; S.bsdSeen.nyePop = 1; S.bsdSeen.resetPop2 = 1; save();
   const o = document.createElement('div'); o.className = 'bmodal';
