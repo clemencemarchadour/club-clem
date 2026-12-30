@@ -1583,8 +1583,8 @@ const dateCourte = s => { const d = parse(s); return `${d.getDate() === 1 ? '1er
 const noelOn = () => /[?&]noel=1/.test(location.search) || (today() > BSD_END && today() <= '2026-12-24');
 const COFFRETS = [['coffret-visage.jpg', 'Essentiel Visage', '114', '99', '387338', "L'Huile démaquillante et la Gelée nettoyante"], ['coffret-matin.jpg', 'Routine Matin', '150', '135', '471273', 'Un sérum et une crème au choix, et les UV Glow Drops'], ['coffret-soir.jpg', 'Routine du Soir', '171', '145', '471283', "L'Huile démaquillante, la Gelée nettoyante, un sérum et une crème au choix"]];
 // Fêtes : bannière du 21/12 au 01/01. Aperçu : ?fetes=1, ?fetes=noel, ?fetes=an
-const fetesPh = () => { const q = (location.search.match(/[?&]fetes=(\w+)/) || [])[1]; if (q) return ['noel','an','detox','reset'].includes(q) ? q : 'fetes';
-  const t = today(); return t === '2026-12-25' ? 'noel' : t === '2027-01-01' ? 'an' : RESET_ON && (t > '2026-12-26' || (t === '2026-12-26' && new Date().getHours() >= 12)) && t <= '2026-12-31' ? 'reset' : t >= '2026-12-21' && t <= '2026-12-31' ? 'fetes' : t >= '2027-01-02' && t <= '2027-01-15' ? 'detox' : null; };
+const fetesPh = () => { const q = (location.search.match(/[?&]fetes=(\w+)/) || [])[1]; if (q) return ['noel','an','detox','reset','nye'].includes(q) ? q : 'fetes';
+  const t = today(); return t === '2026-12-25' ? 'noel' : t === '2027-01-01' ? 'an' : t === '2026-12-31' && RESET_ON ? 'nye' : RESET_ON && (t > '2026-12-26' || (t === '2026-12-26' && new Date().getHours() >= 12)) && t <= '2026-12-31' ? 'reset' : t >= '2026-12-21' && t <= '2026-12-31' ? 'fetes' : t >= '2027-01-02' && t <= '2027-01-15' ? 'detox' : null; };
 const DETOX_PROD = [['daily.jpg', 'Daily Superfood', 'https://relancepertedepoids.netlify.app/', "Ta détox d'après les fêtes : 115 nutriments pour soutenir ton foie et relancer ta perte de poids."], ['bodyflow.jpg', 'Body Flow', 'https://draineurbodyflow.netlify.app', "Pour dégonfler : il aide ton corps à éliminer l'eau retenue, et soulage les jambes lourdes et les chevilles gonflées."]];
 const FETES_PROD = [['antisucres.jpg', 'Anti-Sucres', '69', 'https://antisucres.netlify.app', '2 gélules juste avant le repas de fête : il limite le pic de glycémie et les envies de sucre qui suivent.'], ['bodyboost.jpg', 'Body Boost', '55', 'https://boostbody.netlify.app', 'Ton capteur de graisses : son chitosan piège une partie des graisses du repas, et il favorise la satiété.']];
 // January reset : liens à compléter (en attendant : boutique)
@@ -1592,6 +1592,16 @@ const RESET_ON = true; // passer à true uniquement après le go de Clem le 26/1
 const RESET_URL = { reg: 'https://carbsandfat.netlify.app', bf: 'https://shop.sellingathome.com/clemencemarchadour/products/470171', pd: 'https://shop.sellingathome.com/clemencemarchadour/products/471292', trio: 'https://shop.sellingathome.com/clemencemarchadour/products/471294' };
 const RESET_ROWS = [['reg', 'Carbs & Fat Control', '320', '272'], ['bf', 'Boost & Flow', '265', '225'], ['pd', 'Poids & Détox', '199', '169']];
 const resetRow = ([k, n], i) => `<a href="${RESET_URL[k] || C.shop}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;padding:12px 0;text-decoration:none;color:inherit;${i ? 'border-top:1px solid var(--filet)' : ''}"><span class="grow" style="font-size:15px">${n}</span><u class="small" style="color:var(--brun);white-space:nowrap">Voir mon prix ›</u></a>`;
+const OFFRES_URL = 'https://offresjanuaryreset.netlify.app';
+function nyeBanner() {
+  return `<div class="card" style="border:1.5px solid var(--or);padding:0;overflow:hidden">
+  <div style="padding:20px 18px 16px;text-align:center"><span class="lab" style="color:var(--or)">31 décembre · January reset</span>
+  <div class="serif" style="font-size:27px;line-height:1.12;margin-top:8px">Démarre 2027 avec ton rituel ✨</div>
+  <p class="small" style="margin:8px 0 0;color:var(--brun);line-height:1.45">Jusqu'à -30\u00a0% sur tes rituels et compléments préférés, <span style="white-space:nowrap">jusqu'au 4 janvier.</span></p></div>
+  <div class="row" style="gap:12px;align-items:center;background:var(--lin);padding:12px 16px"><div style="width:36%;flex:none;border-radius:10px;overflow:hidden"><img src="img/ban/temoignage-avant.jpg" alt="" style="width:100%;aspect-ratio:2;object-fit:cover;display:block"><img src="img/ban/temoignage-apres.jpg" alt="" style="width:100%;aspect-ratio:2;object-fit:cover;display:block"></div>
+  <div style="font-size:14px;line-height:1.45">Mon ventre, entre mai et décembre 2026. Mon duo : <b>Body Boost + <span style="white-space:nowrap">Anti-Sucres</span></b>.<a href="${RESET_URL.reg || C.shop}" target="_blank" rel="noopener" style="display:block;margin-top:6px;color:var(--brun)"><u>Je découvre mon duo ›</u></a></div></div>
+  <div style="padding:16px 18px 18px"><a class="btn full" href="${OFFRES_URL}" target="_blank" rel="noopener">Je découvre toutes les offres</a></div></div>`;
+}
 function resetBanner() {
   return `<div class="card center" style="border:1.5px solid var(--or);padding:20px 16px">
   <span class="lab" style="color:var(--or)">Offre exceptionnelle</span>
@@ -1605,6 +1615,7 @@ function resetBanner() {
 }
 const resetStrip = (txt) => `<a href="${RESET_URL.trio || C.shop}" target="_blank" rel="noopener" style="display:block;margin-top:12px;padding:12px;border-radius:10px;background:var(--lin);text-decoration:none;color:inherit;font-size:14px;line-height:1.4">${txt}</a>`;
 function fetesBanner(ph) {
+  if (ph === 'nye') return nyeBanner();
   if (ph === 'reset') return resetBanner();
   if (ph === 'detox') return `<div class="card center" style="border:1.5px solid var(--sauge);padding:20px 16px">
   <span class="lab" style="color:var(--sauge-f)">Reprise en douceur</span>
