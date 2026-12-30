@@ -273,7 +273,8 @@ function motDuJour() {
   return FETES_MOTS[t] || (C.special && C.special[md]) || C.mots[((diffDays('2026-11-09', t) % C.mots.length) + C.mots.length) % C.mots.length];
 }
 function showMot(after) {
-  if (!document.querySelector('.bmodal') && ((RESET_POP_ON && today() >= '2026-12-26' && today() <= '2027-01-04' && !(S.bsdSeen || {}).resetPop2) || /reset_pop=1/.test(location.search))) return showResetPop(() => showMot(after));
+  if (!document.querySelector('.bmodal') && ((RESET_POP_ON && today() === '2026-12-31' && new Date().getHours() >= 8 && !(S.bsdSeen || {}).nyePop) || /nye_pop=1/.test(location.search))) return showNyePop(() => showMot(after));
+  if (!document.querySelector('.bmodal') && ((RESET_POP_ON && today() >= '2026-12-26' && today() <= '2027-01-04' && !(today() === '2026-12-31' && new Date().getHours() >= 8) && !(S.bsdSeen || {}).resetPop2) || /reset_pop=1/.test(location.search))) return showResetPop(() => showMot(after));
   if (L.motSeen === today() || document.querySelector('.bmodal')) return after && after();
   L.motSeen = today(); save();
   const ph = bsdPhase();
@@ -1584,7 +1585,7 @@ const noelOn = () => /[?&]noel=1/.test(location.search) || (today() > BSD_END &&
 const COFFRETS = [['coffret-visage.jpg', 'Essentiel Visage', '114', '99', '387338', "L'Huile démaquillante et la Gelée nettoyante"], ['coffret-matin.jpg', 'Routine Matin', '150', '135', '471273', 'Un sérum et une crème au choix, et les UV Glow Drops'], ['coffret-soir.jpg', 'Routine du Soir', '171', '145', '471283', "L'Huile démaquillante, la Gelée nettoyante, un sérum et une crème au choix"]];
 // Fêtes : bannière du 21/12 au 01/01. Aperçu : ?fetes=1, ?fetes=noel, ?fetes=an
 const fetesPh = () => { const q = (location.search.match(/[?&]fetes=(\w+)/) || [])[1]; if (q) return ['noel','an','detox','reset','nye'].includes(q) ? q : 'fetes';
-  const t = today(); return t === '2026-12-25' ? 'noel' : t === '2027-01-01' ? 'an' : t === '2026-12-31' && RESET_ON ? 'nye' : RESET_ON && (t > '2026-12-26' || (t === '2026-12-26' && new Date().getHours() >= 12)) && t <= '2026-12-31' ? 'reset' : t >= '2026-12-21' && t <= '2026-12-31' ? 'fetes' : t >= '2027-01-02' && t <= '2027-01-15' ? 'detox' : null; };
+  const t = today(); return t === '2026-12-25' ? 'noel' : t === '2027-01-01' ? 'an' : t === '2026-12-31' && RESET_ON && new Date().getHours() >= 8 ? 'nye' : t === '2027-01-01' && RESET_ON ? 'reset' : RESET_ON && (t > '2026-12-26' || (t === '2026-12-26' && new Date().getHours() >= 12)) && t <= '2026-12-31' ? 'reset' : t >= '2026-12-21' && t <= '2026-12-31' ? 'fetes' : t >= '2027-01-02' && t <= '2027-01-15' ? 'detox' : null; };
 const DETOX_PROD = [['daily.jpg', 'Daily Superfood', 'https://relancepertedepoids.netlify.app/', "Ta détox d'après les fêtes : 115 nutriments pour soutenir ton foie et relancer ta perte de poids."], ['bodyflow.jpg', 'Body Flow', 'https://draineurbodyflow.netlify.app', "Pour dégonfler : il aide ton corps à éliminer l'eau retenue, et soulage les jambes lourdes et les chevilles gonflées."]];
 const FETES_PROD = [['antisucres.jpg', 'Anti-Sucres', '69', 'https://antisucres.netlify.app', '2 gélules juste avant le repas de fête : il limite le pic de glycémie et les envies de sucre qui suivent.'], ['bodyboost.jpg', 'Body Boost', '55', 'https://boostbody.netlify.app', 'Ton capteur de graisses : son chitosan piège une partie des graisses du repas, et il favorise la satiété.']];
 // January reset : liens à compléter (en attendant : boutique)
@@ -1593,6 +1594,15 @@ const RESET_URL = { reg: 'https://carbsandfat.netlify.app', bf: 'https://shop.se
 const RESET_ROWS = [['reg', 'Carbs & Fat Control', '320', '272'], ['bf', 'Boost & Flow', '265', '225'], ['pd', 'Poids & Détox', '199', '169']];
 const resetRow = ([k, n], i) => `<a href="${RESET_URL[k] || C.shop}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;padding:12px 0;text-decoration:none;color:inherit;${i ? 'border-top:1px solid var(--filet)' : ''}"><span class="grow" style="font-size:15px">${n}</span><u class="small" style="color:var(--brun);white-space:nowrap">Voir mon prix ›</u></a>`;
 const OFFRES_URL = 'https://offresjanuaryreset.netlify.app';
+function showNyePop(after) {
+  S.bsdSeen = S.bsdSeen || {}; S.bsdSeen.nyePop = 1; S.bsdSeen.resetPop2 = 1; save();
+  const o = document.createElement('div'); o.className = 'bmodal';
+  o.innerHTML = `<div class="bbox" style="padding:0;overflow:hidden">${nyeBanner().replace('class="card" style="border:1.5px solid var(--or);', 'style="').replace('</div>`', '')}<button class="link" style="margin:0 0 16px" id="bok">Plus tard</button></div>`;
+  document.body.appendChild(o);
+  const close = () => { o.remove(); if (after) after(); };
+  o.querySelector('#bok').onclick = close;
+  o.querySelectorAll('a').forEach(a => a.addEventListener('click', close));
+}
 function nyeBanner() {
   return `<div class="card" style="border:1.5px solid var(--or);padding:0;overflow:hidden">
   <div style="padding:20px 18px 16px;text-align:center"><span class="lab" style="color:var(--or)">31 décembre · January reset</span>
